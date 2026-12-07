@@ -201,9 +201,6 @@
             <span id="activeWordTag" class="inline-block px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-black">
               가로1 (3글자)
             </span>
-            <span id="activeSourceBadge" class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9.5px] font-black">
-              나무위키 · RESCENE
-            </span>
           </div>
           <p id="activeClueText" class="text-[11.5px] font-bold text-slate-800 mt-1 leading-tight line-clamp-2">
             칸을 터치하거나 아래 열쇠를 선택해 정답을 입력해 보세요!
@@ -1047,7 +1044,6 @@
 
       const dirLabel = target.dir === 'across' ? '가로' : '세로';
       $('#activeWordTag').textContent = `${dirLabel}${target.num} (${target.word.length}글자)`;
-      $('#activeSourceBadge').textContent = target.source;
       $('#activeClueText').textContent = target.clue;
 
       const ytBox = $('#youtubeSceneBox');
