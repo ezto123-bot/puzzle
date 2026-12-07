@@ -581,7 +581,7 @@
     })();
 
     /* =========================================================================
-       3. 100% 리센느 & 멤버 전용 팩트 문제 은행 (괄호 스포일러 전면 제거)
+       3. 100% 리센느 & 멤버 전용 팩트 문제 은행 (영상·단독 출연 여부 전수 검증)
        ========================================================================= */
     const RESCENE_WORD_BANK = [
       // 그룹 기본 · 세계관 · 팬덤 · 소속사
@@ -676,10 +676,10 @@
       { word: '맏막즈', source: '나무위키 · 케미', clue: '2004년생 맏언니 원이와 2008년생 막내 제나의 네 살 차이 조합명' },
       { word: '젤리즈', source: '나무위키 · 케미', clue: '말랑말랑하고 톡톡 튀는 매력의 리브와 제나 조합명' },
 
-      // 지정 유튜브 17개 & SCENE-FLIX 외부·자체 콘텐츠
+      // 지정 유튜브 17개 & SCENE-FLIX 외부·자체 콘텐츠 (실제 출연진·영상 정확 일치)
       { word: '마이데이트립', source: '유튜브 · KBS WORLD', clue: '리센느 다섯 멤버가 강원도 정선으로 첫 여름휴가를 떠난 여행 리얼리티 프로그램', yt: { videoId: 'rsEpyq1Lzc4', channel: '@KBS WORLD TV', caption: '찐으로 놀고 먹는 리센느의 첫 여름휴가 정선 여행기!' } },
       { word: '정선휴가', source: '유튜브 · KBS WORLD', clue: '마이데이트립에서 리센느 멤버들이 레일바이크와 스릴 넘치는 액티비티를 즐긴 곳', yt: { videoId: 'L16ezTKcwrY', channel: '@KBS WORLD TV', caption: '스릴 넘치는 액티비티와 먹방이 가득했던 리센느의 여행지!' } },
-      { word: '돌들의침묵', source: '유튜브 · 뮤플리', clue: '교관님 몰래 잠들지 않고 미션을 수행해야 하는 뮤플리의 대표 예능 콘텐츠', yt: { videoId: 'GAiZy3yoDto', channel: '@MUPLY 뮤플리', caption: '교관 몰래 잠들지 않고 춤추고 미션을 수행한 뮤플리 콘텐츠!' } },
+      { word: '세계관크래시', source: '유튜브 · 스브스케이팝', clue: '메이·미나미·제나가 다른 그룹 멤버들과 뭉쳐 팀 결성과 대결을 펼친 6글자 웹예능', yt: { videoId: 'GAiZy3yoDto', channel: '@SBSKPOP X INKIGAYO', caption: '리센느 메이·미나미·제나가 출연한 걸그룹 세계관 대통합 웹예능!' } },
       { word: '업코노', source: '유튜브 · 스브스케이팝', clue: '리센느가 프리티걸 선발대회에 출연하고 이후 메이와 제나가 시즌2 MC를 맡은 노래방 예능', yt: { videoId: 'IbDeOSDCEX0', channel: '@SBSKPOP X INKIGAYO', caption: '곤듀력 만렙 테스트부터 메이·제나 MC 활약까지 이어진 노래방 예능!' } },
       { word: '곤듀력', source: '유튜브 · UP코노', clue: 'UP코노 리센느 편에서 누가 진짜 프린세스인지 겨룬 만렙 테스트 항목', yt: { videoId: 'IbDeOSDCEX0', channel: '@SBSKPOP X INKIGAYO', caption: '리센느 공주님 납시오~! 셋 중 누가 찐인지 겨룬 테스트!' } },
       { word: '코노벨', source: '유튜브 · UP코노2', clue: 'UP코노 시즌2에서 MC 메이와 제나가 게스트와 고퀄리티 퀴즈 대결을 펼친 코너', yt: { videoId: '88rwuxsJbPQ', channel: '@SBSKPOP X INKIGAYO', caption: 'MC 메이와 제나가 함께한 명문고 자존심 퀴즈 대결 코너!' } },
@@ -687,7 +687,7 @@
       { word: '베이스노트', source: 'SCENE-FLIX · 자컨', clue: '시상식과 음악방송 무대 뒤 리센느의 진솔한 모습을 담은 공식 비하인드 시리즈' },
       { word: '살롱드립', source: 'SCENE-FLIX · 예능', clue: '원이와 미나미가 출연해 장도연과 유쾌한 토크를 나눈 인기 웹예능' },
       { word: '침착맨', source: 'SCENE-FLIX · 예능', clue: '원이와 미나미가 초대석에 출연해 엉뚱하고 솔직한 입담을 뽐낸 유튜브 방송' },
-      { word: '냉터뷰', source: 'SCENE-FLIX · 예능', clue: '트와이스 사나가 진행하는 인터뷰에 미나미가 출연해 훈훈한 선후배 케미를 보여준 프로그램' },
+      { word: '냉터뷰', source: 'SCENE-FLIX · 예능', clue: '트와이스 사나가 진행하는 인터뷰에 미나미가 단독 출연해 훈훈한 선후배 케미를 보여준 프로그램' },
       { word: '우쥬레코드', source: 'SCENE-FLIX · 라이브', clue: '미나미와 제나가 에코의 행복한 나를 등을 열창한 M2 라이브 콘텐츠' },
       { word: '리센느의하루', source: 'SCENE-FLIX · 유튜브', clue: '기안84의 인생84 채널에 올라와 조회수 650만 뷰를 돌파한 리센느 밀착 영상' },
       { word: '놀라운토요일', source: 'SCENE-FLIX · 예능', clue: '수상할 정도로 예능에 진심인 리센느가 받아쓰기에 도전한 tvN 토요 예능' },
@@ -698,7 +698,7 @@
       { word: '메가스터디', source: 'SCENE-FLIX · 광고', clue: '2028 수능 대비 메가패스 광고 모델로 리센느가 발탁된 교육 브랜드' },
       { word: '더마비', source: 'SCENE-FLIX · 광고', clue: '리센느가 B-side 필름을 촬영한 보습 바디케어 코스메틱 브랜드' },
       { word: '잔망루피', source: 'SCENE-FLIX · 콜라보', clue: '리센느와 귀여운 콜라보 콘텐츠를 선보인 인기 비버 캐릭터' },
-      { word: '와키윌리', source: 'SCENE-FLIX · 브랜드', clue: '리센느가 화보 및 캠페인 영상에 참여한 스트리트 캐주얼 패션 브랜드' }
+      { word: '와키윌리', source: 'SCENE-FLIX · 브랜드', clue: '리센느 리더 원이가 단독으로 화보 및 캠페인 영상에 참여한 스트리트 캐주얼 패션 브랜드' }
     ];
 
     /* =========================================================================
@@ -722,7 +722,6 @@
       const endC = startC + dc * (len - 1);
       if (startR < 0 || startC < 0 || endR >= rows || endC >= cols) return -1;
 
-      // 단어 앞뒤 칸이 비어 있어야 함
       const prevR = startR - dr;
       const prevC = startC - dc;
       if (prevR >= 0 && prevC >= 0 && board[prevR][prevC] !== null) return -1;
@@ -743,7 +742,6 @@
           if (existing !== ch) return -1;
           intersections++;
         } else {
-          // 교차점이 아닌 칸의 양옆(진행 방향 수직)이 비어 있어야 인접 단어 뭉침 방지
           if (dir === 'across') {
             if (r - 1 >= 0 && board[r - 1][c] !== null) return -1;
             if (r + 1 < rows && board[r + 1][c] !== null) return -1;
@@ -766,7 +764,6 @@
         const pool = shuffleArray(RESCENE_WORD_BANK).filter((item) => item.word.length <= Math.min(rows, cols));
         if (pool.length === 0) break;
 
-        // 첫 단어를 보드 중앙 부근 가로로 배치
         const firstItem = pool[0];
         const firstR = Math.floor(rows / 2);
         const firstC = Math.max(0, Math.floor((cols - firstItem.word.length) / 2));
@@ -780,7 +777,6 @@
           col: firstC
         });
 
-        // 나머지 단어 교차 배치
         for (let idx = 1; idx < pool.length && placed.length < targetWords; idx++) {
           const cand = pool[idx];
           const w = cand.word;
@@ -833,7 +829,6 @@
 
       const { board, placed } = bestResult;
 
-      // 시작 좌표 기준 번호 부여 (위→아래, 왼쪽→오른쪽)
       const startMap = new Map();
       const sortedStarts = placed
         .map((w) => ({ row: w.row, col: w.col }))
@@ -1135,7 +1130,6 @@
         return;
       }
 
-      // 정답 반영
       SoundFX.correct();
       target.solved = true;
       target.cells.forEach((cell) => {
@@ -1144,7 +1138,6 @@
         gCell.solved = true;
       });
 
-      // 교차 완성된 다른 단어도 자동 완료 체크
       state.words.forEach((w) => {
         if (!w.solved && w.cells.every((cell) => state.grid[cell.r][cell.c].userChar === cell.char)) {
           w.solved = true;
@@ -1182,7 +1175,6 @@
       state.grid[pick.r][pick.c].userChar = pick.char;
       state.hintCount++;
 
-      // 힌트로 인해 단어가 완성되었는지 확인
       state.words.forEach((w) => {
         if (!w.solved && w.cells.every((cell) => state.grid[cell.r][cell.c].userChar === cell.char)) {
           w.solved = true;
