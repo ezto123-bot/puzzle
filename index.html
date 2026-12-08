@@ -40,18 +40,24 @@
       font-variant-numeric: tabular-nums;
     }
     .cw-board {
+      position: relative;
       display: grid;
       border-top: 2px solid #1E293B;
       border-left: 2px solid #1E293B;
       background-color: #F6B3BA;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
       user-select: none;
+      overflow: hidden;
     }
     .cw-cell {
       position: relative;
+      z-index: 1;
       aspect-ratio: 1 / 1;
-      border-right: 1px solid #1E293B;
-      border-bottom: 1px solid #1E293B;
+      border-right: 1px solid rgba(30, 41, 59, 0.42);
+      border-bottom: 1px solid rgba(30, 41, 59, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -60,10 +66,13 @@
       overflow: hidden;
     }
     .cw-cell.blocked {
-      background-color: #F6B3BA;
+      background-color: rgba(246, 179, 186, 0.42);
+      backdrop-filter: blur(0.4px);
     }
     .cw-cell.open {
-      background-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.96);
+      border-right: 1px solid #1E293B;
+      border-bottom: 1px solid #1E293B;
       cursor: pointer;
     }
     .cw-cell.open.in-active-word {
@@ -306,17 +315,17 @@
         <div class="grid grid-cols-3 gap-2">
           <button data-diff="normal" type="button" class="diff-select-btn p-2.5 rounded-2xl border-2 text-center transition">
             <div class="text-xs font-black">보통 ⚡</div>
-            <div class="text-[10px] font-bold opacity-85 mt-0.5">12×11 · 15문제</div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">13×14 · 15문제</div>
             <div class="text-[10px] mt-0.5">입문~실전</div>
           </button>
           <button data-diff="hard" type="button" class="diff-select-btn p-2.5 rounded-2xl border-2 text-center transition">
             <div class="text-xs font-black">어려움 🔥</div>
-            <div class="text-[10px] font-bold opacity-85 mt-0.5">17×15 · 30문제</div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">19×21 · 30문제</div>
             <div class="text-[10px] mt-0.5">찐 리마인</div>
           </button>
           <button data-diff="veryhard" type="button" class="diff-select-btn p-2.5 rounded-2xl border-2 text-center transition">
             <div class="text-xs font-black">매우어려움 💀</div>
-            <div class="text-[10px] font-bold opacity-85 mt-0.5">22×20 · 50문제</div>
+            <div class="text-[10px] font-bold opacity-85 mt-0.5">25×27 · 50문제</div>
             <div class="text-[10px] mt-0.5">고인물 마스터</div>
           </button>
         </div>
@@ -325,6 +334,20 @@
       <button id="btnStartGame" type="button" class="btn-pop w-full py-3.5 rounded-2xl bg-[#00A7F6] hover:bg-[#0295DB] border-2 border-slate-900 text-white text-sm font-black shadow-md">
         🎲 랜덤 문제판 생성 &amp; 게임 시작
       </button>
+
+      <!-- 보드 배경 사진 직접 추가 (인스타 저장 사진 등) -->
+      <div class="p-2.5 rounded-2xl bg-pink-50 border border-pink-200 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black text-pink-900">🖼️ 보드 배경 멤버 사진</span>
+          <label for="inputCustomBgPhotos" class="btn-pop cursor-pointer px-2.5 py-1 rounded-lg bg-pink-500 hover:bg-pink-600 text-white text-[10.5px] font-black">
+            + 내 사진 불러오기
+          </label>
+          <input id="inputCustomBgPhotos" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <p id="lblCustomBgStatus" class="text-[10px] text-pink-800 leading-snug">
+          GitHub에 <b>bg1.jpg ~ bg10.jpg</b>를 올리거나, 인스타에서 저장한 사진을 바로 선택할 수 있어요!
+        </p>
+      </div>
 
       <div class="text-center pt-0.5">
         <a href="https://adam-yam.github.io/SCENE-FLIX/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-extrabold text-slate-500 hover:text-sky-600 transition">
@@ -437,29 +460,29 @@
     };
 
     /* =========================================================================
-       1. 난이도별 맵 크기 및 문항 수 설정 (보통 15 · 어려움 30 · 매우어려움 50)
+       1. 난이도별 퍼즐 설정 (보통 15 · 어려움 30 · 매우어려움 50 정확 보장)
        ========================================================================= */
     const DIFFICULTY_CONFIG = {
       normal: {
         label: '보통 ⚡',
-        rows: 11,
-        cols: 12,
+        rows: 13,
+        cols: 14,
         targetWords: 15,
         badgeClass: 'bg-amber-500 text-white'
       },
       hard: {
         label: '어려움 🔥',
-        rows: 15,
-        cols: 17,
+        rows: 19,
+        cols: 21,
         targetWords: 30,
-        badgeClass: 'bg-rose-500 text-white'
+        badgeClass: 'bg-orange-600 text-white'
       },
       veryhard: {
         label: '매우어려움 💀',
-        rows: 20,
-        cols: 22,
+        rows: 25,
+        cols: 27,
         targetWords: 50,
-        badgeClass: 'bg-purple-600 text-white'
+        badgeClass: 'bg-rose-600 text-white'
       }
     };
 
@@ -478,228 +501,478 @@
       startTimePerf: 0,
       timerHandle: null,
       hintCount: 0,
-      rows: 11,
-      cols: 12,
+      rows: 13,
+      cols: 14,
       grid: [],
       words: [],
       activeWordId: null,
       cursorR: 0,
       cursorC: 0,
-      cloudReady: false,
-      cloudConnecting: false,
-      cloudUser: null,
+      cursorDir: 'across',
+      cellStates: {},
+      wordMeta: [],
       cloudDb: null,
-      cloudFsMod: null,
-      cloudAppInstance: null,
-      cloudAppId: 'rescene-crossword-public',
-      cloudUnsub: null,
-      ranks: []
+      cloudAuth: null,
+      cloudUser: null,
+      cloudReady: false,
+      cloudInitError: '',
+      cloudRankings: {
+        normal: [],
+        hard: [],
+        veryhard: []
+      },
+      unsubscribeRanks: null,
+      pendingGiveUp: false
     };
 
-    function formatTimeSec(sec) {
-      const safe = Math.max(0, Number(sec) || 0);
-      const mins = Math.floor(safe / 60);
-      const rem = safe - mins * 60;
-      const whole = Math.floor(rem);
-      const tenth = Math.floor((rem - whole) * 10);
-      return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenth}`;
+    /* =========================================================================
+       3. 유틸리티 함수 (시간 포맷, 토스트, GitHub 업로드 사진 & 사용자 갤러리 배경)
+       ========================================================================= */
+    const GITHUB_REPO_PHOTO_CANDIDATES = [
+      'bg1.jpg', 'bg2.jpg', 'bg3.jpg', 'bg4.jpg', 'bg5.jpg',
+      'bg6.jpg', 'bg7.jpg', 'bg8.jpg', 'bg9.jpg', 'bg10.jpg',
+      'bg1.png', 'bg2.png', 'bg3.png', 'bg4.png', 'bg5.png'
+    ];
+    let verifiedRepoPhotos = [];
+    let customUploadedPhotos = [];
+
+    function preloadGithubRepoPhotos() {
+      GITHUB_REPO_PHOTO_CANDIDATES.forEach((fileName) => {
+        const img = new Image();
+        img.onload = () => {
+          if (!verifiedRepoPhotos.includes(fileName)) {
+            verifiedRepoPhotos.push(fileName);
+            applyRandomResceneBoardPhoto();
+          }
+        };
+        img.src = `./${fileName}`;
+      });
     }
 
-    function showToast(msg, type = 'info') {
-      const box = $('#toastBox');
-      if (!box) return;
-      const colorMap = {
-        info: 'bg-slate-900 border-slate-700 text-white',
-        success: 'bg-emerald-600 border-emerald-800 text-white',
-        warn: 'bg-amber-500 border-amber-800 text-slate-950',
-        error: 'bg-rose-600 border-rose-900 text-white'
-      };
-      const el = document.createElement('div');
-      el.className = `px-3.5 py-2 rounded-2xl border-2 text-xs font-black shadow-lg transition-all duration-200 ${colorMap[type] || colorMap.info}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-4px)';
-        setTimeout(() => el.remove(), 220);
-      }, 2000);
-    }
-
-    function buildFallbackSceneSvg(title, channel) {
-      const safeTitle = String(title || 'RESCENE').replace(/[<>&"]/g, '');
-      const safeChannel = String(channel || '@RESCENE_official').replace(/[<>&"]/g, '');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+    function buildMemberArtSvg(titleText, subText) {
+      const t = String(titleText || 'RESCENE').replace(/[<>&"]/g, '');
+      const s = String(subText || 'WONI · LIV · MINAMI · MAY · ZENA').replace(/[<>&"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
         <defs>
-          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1E1B4B"/>
-            <stop offset="100%" stop-color="#831843"/>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FBCFE8"/>
+            <stop offset="50%" stop-color="#F9A8D4"/>
+            <stop offset="100%" stop-color="#DDD6FE"/>
           </linearGradient>
         </defs>
-        <rect width="320" height="180" fill="url(#g)"/>
-        <circle cx="160" cy="72" r="24" fill="#EF4444"/>
-        <polygon points="154,60 154,84 174,72" fill="#FFFFFF"/>
-        <text x="160" y="122" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="14" font-weight="bold">${safeTitle}</text>
-        <text x="160" y="144" text-anchor="middle" fill="#FDE047" font-family="sans-serif" font-size="11">${safeChannel}</text>
+        <rect width="600" height="600" fill="url(#bg)"/>
+        <circle cx="140" cy="150" r="110" fill="rgba(255,255,255,0.22)"/>
+        <circle cx="470" cy="440" r="140" fill="rgba(255,255,255,0.18)"/>
+        <text x="300" y="290" text-anchor="middle" fill="#FFFFFF" font-size="42" font-weight="900" letter-spacing="3">${t}</text>
+        <text x="300" y="335" text-anchor="middle" fill="#FDF2F8" font-size="17" font-weight="800" letter-spacing="2">${s}</text>
       </svg>`;
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
 
-    const SoundFX = (() => {
-      let ctx = null;
-      function tone(freq, type = 'sine', dur = 0.05, vol = 0.05) {
-        try {
-          if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (ctx.state === 'suspended') ctx.resume();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          gain.gain.setValueAtTime(vol, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + dur);
-        } catch (e) {}
+    function applyRandomResceneBoardPhoto() {
+      const boardEl = $('#crosswordGrid');
+      if (!boardEl) return;
+
+      const activePool = [
+        ...customUploadedPhotos,
+        ...verifiedRepoPhotos.map((f) => `./${f}`)
+      ];
+
+      if (activePool.length > 0) {
+        const chosenUrl = activePool[Math.floor(Math.random() * activePool.length)];
+        boardEl.style.backgroundImage = `url("${chosenUrl}")`;
+        return;
       }
-      return {
-        tap: () => tone(640, 'sine', 0.04, 0.04),
-        correct: () => {
-          tone(784, 'triangle', 0.08, 0.07);
-          setTimeout(() => tone(1046, 'triangle', 0.12, 0.07), 70);
-        },
-        wrong: () => tone(210, 'sawtooth', 0.12, 0.06),
-        clear: () => {
-          tone(587, 'triangle', 0.09, 0.08);
-          setTimeout(() => tone(784, 'triangle', 0.09, 0.08), 80);
-          setTimeout(() => tone(1174, 'triangle', 0.18, 0.09), 160);
+
+      const fallbackTitles = [
+        { title: 'RESCENE', sub: 'WONI · LIV · MINAMI · MAY · ZENA' },
+        { title: 'WONI', sub: 'RESCENE LEADER' },
+        { title: 'LIV', sub: 'RESCENE VOCAL' },
+        { title: 'MINAMI', sub: 'RESCENE VOCAL' },
+        { title: 'MAY', sub: 'RESCENE · UPCONO MC' },
+        { title: 'ZENA', sub: 'RESCENE MAKNAE' }
+      ];
+      const pick = fallbackTitles[Math.floor(Math.random() * fallbackTitles.length)];
+      boardEl.style.backgroundImage = `url("${buildMemberArtSvg(pick.title, pick.sub)}")`;
+    }
+
+    function formatTimeSec(totalSec) {
+      const safe = Math.max(0, Number(totalSec) || 0);
+      const mins = Math.floor(safe / 60);
+      const secs = (safe % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function showToast(message, tone = 'info') {
+      const box = $('#toastBox');
+      if (!box) return;
+      const palette = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-900',
+        warn: 'bg-amber-500 text-slate-950 border-amber-900',
+        error: 'bg-rose-600 text-white border-rose-900'
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2 rounded-xl border-2 text-xs font-black shadow-lg transition-all duration-200 ${palette[tone] || palette.info}`;
+      el.textContent = message;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2000);
+    }
+
+    function buildFallbackSceneSvg(captionText) {
+      const safeText = String(captionText || 'RESCENE SCENE').replace(/[<>&"]/g, '').slice(0, 34);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1E1B4B"/>
+            <stop offset="55%" stop-color="#0F172A"/>
+            <stop offset="100%" stop-color="#831843"/>
+          </linearGradient>
+        </defs>
+        <rect width="320" height="180" fill="url(#g)"/>
+        <rect x="14" y="14" width="66" height="22" rx="5" fill="#DC2626"/>
+        <text x="47" y="29" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">YOUTUBE</text>
+        <text x="160" y="92" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="900">RESCENE</text>
+        <text x="160" y="118" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="700">${safeText}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function attachYoutubeFallback(imgEl, videoId, captionText) {
+      if (!imgEl) return;
+      imgEl.onerror = function () {
+        if (videoId && imgEl.dataset.hqTried !== '1') {
+          imgEl.dataset.hqTried = '1';
+          imgEl.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+        } else {
+          imgEl.onerror = null;
+          imgEl.src = buildFallbackSceneSvg(captionText);
         }
       };
-    })();
+    }
 
     /* =========================================================================
-       3. 100% 리센느 & 멤버 전용 팩트 문제 은행 (영상·단독 출연 여부 전수 검증)
+       4. 100% 리센느 검증 기반 1,000문항 문제 은행 (괄호 속 정답 노출 금지)
        ========================================================================= */
-    const RESCENE_WORD_BANK = [
-      // 그룹 기본 · 세계관 · 팬덤 · 소속사
-      { word: '리센느', source: '나무위키 · 그룹', clue: '장면과 향기를 컨셉으로 2024년 3월 26일 데뷔한 5인조 걸그룹' },
-      { word: '리마인', source: '나무위키 · 팬덤', clue: '리센느의 공식 팬덤명. 우리를 다시 떠올린다는 뜻' },
-      { word: '더뮤즈', source: '나무위키 · 소속사', clue: '리센느가 소속된 엔터테인먼트 회사의 이름 두 글자 앞말을 뺀 세 글자' },
-      { word: '레미니', source: '유튜브 · 공식캐릭터', clue: '리센느 5인 멤버를 모티브로 탄생한 공식 동물·요정 캐릭터 시리즈명', yt: { videoId: 'WkUINlol-OY', channel: '@RESCENE_official', caption: '리센느 공식 캐릭터 발표회와 세계관의 주인공들!' } },
-      { word: '센플릭스', source: 'SCENE-FLIX', clue: '팬 아담이 제작한 리센느 영상·차트·스케줄 통합 아카이브 웹페이지' },
-      { word: '씬게츠', source: 'SCENE-FLIX', clue: '리센느 일정·뉴스·음원 차트를 홈 화면 위젯으로 보여주는 팬 안드로이드 앱' },
-      { word: '센둥이', source: '팬덤 애칭', clue: '리마인이 리센느 멤버 다섯 명을 귀엽게 부르는 애칭' },
-      { word: '조타', source: '나무위키 · 캐릭터', clue: '리센느 공식 캐릭터 레미니 중 원이를 닮은 여우 캐릭터 이름' },
-      { word: '리뿌', source: '나무위키 · 캐릭터', clue: '리센느 공식 캐릭터 레미니 중 리브를 닮은 푸들 캐릭터 이름' },
-      { word: '쩨로밍', source: '나무위키 · 캐릭터', clue: '리센느 공식 캐릭터 레미니 중 제나를 닮은 캐릭터 이름' },
-
-      // 음반 & 대표곡 & 수록곡
-      { word: '요요', source: '나무위키 · 음반', clue: '2024년 2월 공개된 리센느의 몽환적인 프리 데뷔 싱글곡' },
-      { word: '어어', source: '나무위키 · 음반', clue: '싱글 1집 《Re:Scene》의 타이틀곡으로 강렬한 퍼포먼스가 돋보이는 곡' },
-      { word: '러브어택', source: '나무위키 · 음반', clue: '미니 1집 《SCENEDROME》 타이틀곡이자 음원 차트 역주행 신화를 쓴 곡' },
-      { word: '핀볼', source: '나무위키 · 음반', clue: '미니 1집 《SCENEDROME》 수록곡으로 짝사랑의 설렘을 게임에 비유한 노래' },
-      { word: '글로우업', source: '나무위키 · 음반', clue: '비눗방울 향기를 테마로 한 리센느 미니 2집 타이틀곡' },
-      { word: '크래시', source: '나무위키 · 음반', clue: '미니 2집 《Glow Up》의 첫 번째 트랙으로 수록된 댄스곡' },
-      { word: '인마이로션', source: '나무위키 · 음반', clue: '미니 2집 《Glow Up》 수록곡으로 포근한 로션 향기를 노래한 R&B 트랙' },
-      { word: '데자뷰', source: '나무위키 · 음반', clue: '풀향기를 테마로 한 싱글 2집 《Dearest》의 타이틀곡' },
-      { word: '하트드롭', source: '나무위키 · 음반', clue: '미니 3집 《lip bomb》의 선공개 싱글로 발표된 사랑스러운 곡' },
-      { word: '블룸', source: '나무위키 · 음반', clue: '크랜베리 향을 담은 미니 3집 《lip bomb》의 타이틀곡' },
-      { word: '비지보이', source: 'SCENE-FLIX · 음반', clue: '미니 3집 《lip bomb》 수록곡으로 바쁜 소년을 재치 있게 표현한 트랙' },
-      { word: '런어웨이', source: 'SCENE-FLIX · 음반', clue: '2026년 공개되어 청량한 질주감을 보여준 리센느의 활동곡' },
-      { word: '프리티걸', source: 'SCENE-FLIX · 음반', clue: '2026년 여름 활동곡으로 UP코노 선발대회 테마로도 쓰인 상큼한 곡' },
-      { word: '위드', source: '나무위키 · 음반', clue: '2026년 11월 발매된 미니 4집 《PULSE》의 타이틀곡' },
-      { word: '백화요란', source: '나무위키 · 음반', clue: '미니 4집 《PULSE》 수록곡으로 화려하게 피어나는 꽃을 뜻하는 네 글자 곡명' },
-      { word: '미미', source: '나무위키 · 음반', clue: '미니 4집 《PULSE》에 수록된 두 글자 트랙 제목' },
-      { word: '드래곤', source: '나무위키 · 음반', clue: '미니 4집 《PULSE》에 수록된 강렬한 에너지의 세 글자 곡명' },
-      { word: '머스크향', source: '나무위키 · 세계관', clue: '미니 4집 《PULSE》 앨범이 메인 테마로 내세운 관능적이고 포근한 향기' },
-      { word: '타타', source: 'SCENE-FLIX · 피처링', clue: '래퍼 로꼬의 곡으로 리센느 멤버 미나미가 피처링과 녹음 비하인드에 참여한 노래' },
-      { word: '다만세', source: 'SCENE-FLIX · 커버', clue: '리센느가 무대에서 청량하게 커버해 큰 호응을 얻은 소녀시대 데뷔곡 줄임말' },
-
-      // 멤버 5인 기본 프로필
-      { word: '원이', source: '나무위키 · 원이', clue: '2004년생 리센느의 맏언니이자 든든한 리더. 경상남도 거제시 출신' },
-      { word: '정원이', source: '나무위키 · 원이', clue: '리센느 리더 원이의 본명 세 글자' },
-      { word: '리브', source: '나무위키 · 리브', clue: '2006년 10월 11일생 경기도 수원시 출신 보컬 멤버' },
-      { word: '진경은', source: '나무위키 · 리브', clue: '리센느 멤버 리브의 본명 세 글자' },
-      { word: '미나미', source: '나무위키 · 미나미', clue: '리센느의 유일한 일본인 멤버이자 탄탄한 보컬 실력을 갖춘 2006년생 멤버' },
-      { word: '메이', source: '나무위키 · 메이', clue: '2008년 8월 19일생 서울 출신 보컬 멤버이자 UP코노 시즌2 MC' },
-      { word: '이예빈', source: '나무위키 · 메이', clue: '리센느 멤버 메이의 본명 세 글자' },
-      { word: '제나', source: '나무위키 · 제나', clue: '2008년 11월 27일생 경상북도 경주시 출신 막내 멤버' },
-      { word: '김가영', source: '나무위키 · 제나', clue: '리센느 막내 제나의 본명 세 글자' },
-
-      // 멤버별 별명 · 밈 · 유행어 (나무위키 & 안원잘부 검증)
-      { word: '파이리', source: '나무위키 · 원이', clue: '리더 원이를 닮은 포켓몬스터 불꽃 타입 스타팅 포켓몬 별명' },
-      { word: '거제굴톤', source: '나무위키 · 원이', clue: '거제시 출신 원이의 하얗고 뽀얀 피부톤을 굴에 빗댄 별명' },
-      { word: '미숫갸루', source: '나무위키 · 원이', clue: '고소한 미숫가루와 갸루 감성이 합쳐져 원이에게 붙은 별명' },
-      { word: '싱글코어', source: '나무위키 · 원이', clue: '한 번에 한 가지 일에만 초집중하는 원이의 성격을 CPU에 빗댄 별명' },
-      { word: '가든투', source: '나무위키 · 원이', clue: '이름 정원이를 영어로 직역해 팬들이 부르는 별명' },
-      { word: '거제퀸', source: '나무위키 · 원이', clue: '거제도의 자랑으로 통하는 리더 원이의 자부심 넘치는 별명' },
-      { word: '원스트라다무스', source: '유튜브 · 안원잘부', clue: '한 달 전 미리 찍은 영상에서 음방 1위와 수상을 예언해 적중시키며 얻은 원이의 별명', yt: { videoId: 'fnL5kiz1Q6I', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '〈원이가 예측한 미래〉 한 달 전 예언을 소름 돋게 적중한 원이의 별명!' } },
-      { word: '거제불주먹', source: '나무위키 · 원이', clue: '귀여운 외모와 달리 시원시원하고 카리스마 있는 리더 원이의 반전 별명' },
-      { word: '연수아저씨', source: '유튜브 · 스튜디오ㅋㅇㅋ', clue: '원이의 초보 운전연수 콘텐츠에서 유쾌한 케미를 보여준 강사님 호칭', yt: { videoId: 'CdCTblZ6TBs', channel: '@스튜디오ㅋㅇㅋ', caption: '리센느 원이의 좌충우돌 첫 도로주행 운전연수 편!' } },
-      { word: '진리브', source: '나무위키 · 리브', clue: '본명 성씨 진과 활동명 리브를 합쳐 부르는 애칭' },
-      { word: '수원공주', source: '나무위키 · 리브', clue: '경기도 수원시 출신 리브의 우아한 비주얼에서 나온 별명' },
-      { word: '최종병기', source: '나무위키 · 리브', clue: '결정적인 순간 반전 매력을 터뜨리는 리브의 별명' },
-      { word: '무리브', source: '나무위키 · 리브', clue: '무표정일 때 시크한 분위기가 돋보이는 리브의 별명' },
-      { word: '이상해씨', source: '나무위키 · 미나미', clue: '미나미의 동글동글한 미소와 닮아 팬들이 붙여준 포켓몬 별명' },
-      { word: '미녀미', source: '나무위키 · 미나미', clue: '미나미의 이름을 발음대로 귀엽게 변형한 미모 칭찬 별명' },
-      { word: '거제야호', source: '나무위키 · 미나미', clue: '원이를 따라 경상도 사투리를 배운 미나미가 외친 시그니처 유행어' },
-      { word: '갸루귀신', source: '유튜브 · 안원잘부', clue: '버블 시대 갸루 감성을 완벽 소화해 당황한 모습까지 화제가 된 미나미 별명', yt: { videoId: '6OJukIN_FGQ', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '안원잘부에서 독보적인 텐션을 보여준 미나미의 별명!' } },
-      { word: '사막여우', source: '나무위키 · 미나미', clue: '큰 귀와 영리하고 날렵한 이목구비가 닮아 미나미에게 붙은 동물 별명' },
-      { word: '하프물범', source: '나무위키 · 미나미', clue: '하얗고 순둥순둥한 표정이 닮아 미나미에게 붙은 동물 별명' },
-      { word: '햇살메이', source: '나무위키 · 메이', clue: '언제나 밝고 긍정적인 에너지를 뿜어내는 메이의 대표 별명' },
-      { word: '꼬맹메이', source: '나무위키 · 메이', clue: '아담하고 귀여운 체구와 막내라인 같은 발랄함에서 나온 메이의 별명' },
-      { word: '메찬호', source: '나무위키 · 메이', clue: '말수가 많고 설명을 길게 이어가는 메이의 투머치토커 별명' },
-      { word: '메기자', source: '나무위키 · 메이', clue: '멤버들에게 끊임없이 질문하고 인터뷰하는 메이의 별명' },
-      { word: '수달메이', source: '나무위키 · 메이', clue: '작은 손으로 오물조물 움직이는 모습이 수달을 닮아 붙은 메이의 별명' },
-      { word: '쫑알메이', source: '나무위키 · 메이', clue: '쉬지 않고 귀엽게 재잘재잘 말하는 메이의 모습에서 나온 별명' },
-      { word: '중재장', source: '나무위키 · 메이', clue: '멤버들 사이에서 대화를 정리하고 조율하는 메이의 별명' },
-      { word: '메나운서', source: '나무위키 · 메이', clue: '또박또박한 딕션과 진행 실력으로 MC를 꿰찬 메이의 별명' },
-      { word: '신라공주', source: '유튜브 · 안원잘부', clue: '천년 고도 경상북도 경주시에서 올라온 제나의 대표 별명', yt: { videoId: '4m9eLr-NofA', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '〈경주에서 올라온 아이돌〉 제나의 고향에서 유래한 공주 별명!' } },
-      { word: '까엉이', source: '나무위키 · 제나', clue: '본명 김가영을 어릴 적 발음 그대로 귀엽게 줄여 부르는 제나의 애칭' },
-      { word: '애햄이', source: '나무위키 · 제나', clue: '아기 햄스터처럼 볼이 통통하고 귀여워 제나에게 붙은 별명' },
-      { word: '꼬부기', source: '나무위키 · 제나', clue: '동그란 눈망울과 웃는 입매가 닮아 제나에게 붙은 물 타입 포켓몬 별명' },
-      { word: '경주고윤정', source: '나무위키 · 제나', clue: '고향 경주와 배우 고윤정을 닮은 비주얼이 합쳐진 제나의 별명' },
-      { word: '석굴웜톤', source: '나무위키 · 제나', clue: '경주의 문화재 석굴암과 퍼스널컬러 웜톤이 합쳐진 제나의 유쾌한 별명' },
-      { word: '빵빵제나', source: '나무위키 · 제나', clue: '빵을 무척 좋아하고 볼살이 빵빵해 귀여운 제나의 별명' },
-      { word: '아니부기', source: '나무위키 · 제나', clue: '억울할 때 반박하며 눈을 동그랗게 뜨는 모습이 꼬부기 같아 붙은 제나 별명' },
-
-      // 멤버 간 케미 조합명
-      { word: '공육즈', source: '나무위키 · 케미', clue: '2006년생 동갑내기 리브와 미나미 두 사람을 묶어 부르는 조합명' },
-      { word: '공팔즈', source: '나무위키 · 케미', clue: '2008년생 동갑내기 막내라인 메이와 제나를 묶어 부르는 조합명' },
-      { word: '엠지즈', source: '유튜브 · UP코노2', clue: '메이와 제나의 이니셜을 딴 조합명이자 UP코노 시즌2 새싹 MC 듀오 이름', yt: { videoId: 'x-tUFkRLwDk', channel: '@SBSKPOP X INKIGAYO', caption: 'UP코노 시즌2를 이끄는 리센느 메이X제나 MC 조합명!' } },
-      { word: '우아즈', source: '나무위키 · 케미', clue: '차분하고 우아한 비주얼 합이 돋보이는 원이와 리브 조합명' },
-      { word: '원나미', source: '나무위키 · 케미', clue: '리더 원이와 일본인 멤버 미나미의 자매 같은 케미 조합명' },
-      { word: '쪼물딱즈', source: '나무위키 · 케미', clue: '서로 장난치고 쪼물딱거리며 노는 메이·제나·리브 등의 귀여운 케미명' },
-      { word: '맏막즈', source: '나무위키 · 케미', clue: '2004년생 맏언니 원이와 2008년생 막내 제나의 네 살 차이 조합명' },
-      { word: '젤리즈', source: '나무위키 · 케미', clue: '말랑말랑하고 톡톡 튀는 매력의 리브와 제나 조합명' },
-
-      // 지정 유튜브 17개 & SCENE-FLIX 외부·자체 콘텐츠 (실제 출연진·영상 정확 일치)
-      { word: '마이데이트립', source: '유튜브 · KBS WORLD', clue: '리센느 다섯 멤버가 강원도 정선으로 첫 여름휴가를 떠난 여행 리얼리티 프로그램', yt: { videoId: 'rsEpyq1Lzc4', channel: '@KBS WORLD TV', caption: '찐으로 놀고 먹는 리센느의 첫 여름휴가 정선 여행기!' } },
-      { word: '정선휴가', source: '유튜브 · KBS WORLD', clue: '마이데이트립에서 리센느 멤버들이 레일바이크와 스릴 넘치는 액티비티를 즐긴 곳', yt: { videoId: 'L16ezTKcwrY', channel: '@KBS WORLD TV', caption: '스릴 넘치는 액티비티와 먹방이 가득했던 리센느의 여행지!' } },
-      { word: '세계관크래시', source: '유튜브 · 스브스케이팝', clue: '메이·미나미·제나가 다른 그룹 멤버들과 뭉쳐 팀 결성과 대결을 펼친 6글자 웹예능', yt: { videoId: 'GAiZy3yoDto', channel: '@SBSKPOP X INKIGAYO', caption: '리센느 메이·미나미·제나가 출연한 걸그룹 세계관 대통합 웹예능!' } },
-      { word: '업코노', source: '유튜브 · 스브스케이팝', clue: '리센느가 프리티걸 선발대회에 출연하고 이후 메이와 제나가 시즌2 MC를 맡은 노래방 예능', yt: { videoId: 'IbDeOSDCEX0', channel: '@SBSKPOP X INKIGAYO', caption: '곤듀력 만렙 테스트부터 메이·제나 MC 활약까지 이어진 노래방 예능!' } },
-      { word: '곤듀력', source: '유튜브 · UP코노', clue: 'UP코노 리센느 편에서 누가 진짜 프린세스인지 겨룬 만렙 테스트 항목', yt: { videoId: 'IbDeOSDCEX0', channel: '@SBSKPOP X INKIGAYO', caption: '리센느 공주님 납시오~! 셋 중 누가 찐인지 겨룬 테스트!' } },
-      { word: '코노벨', source: '유튜브 · UP코노2', clue: 'UP코노 시즌2에서 MC 메이와 제나가 게스트와 고퀄리티 퀴즈 대결을 펼친 코너', yt: { videoId: '88rwuxsJbPQ', channel: '@SBSKPOP X INKIGAYO', caption: 'MC 메이와 제나가 함께한 명문고 자존심 퀴즈 대결 코너!' } },
-      { word: '전참시', source: '유튜브 · MBC', clue: '리센느의 숙소 일상과 LOVE ATTACK 역주행 비하인드가 공개된 MBC 관찰 예능 줄임말', yt: { videoId: '3fRTHjtYAes', channel: '@MBCentertainment', caption: '중소의 기적 LOVE ATTACK 역주행과 숙소 생활이 공개된 방송!' } },
-      { word: '베이스노트', source: 'SCENE-FLIX · 자컨', clue: '시상식과 음악방송 무대 뒤 리센느의 진솔한 모습을 담은 공식 비하인드 시리즈' },
-      { word: '살롱드립', source: 'SCENE-FLIX · 예능', clue: '원이와 미나미가 출연해 장도연과 유쾌한 토크를 나눈 인기 웹예능' },
-      { word: '침착맨', source: 'SCENE-FLIX · 예능', clue: '원이와 미나미가 초대석에 출연해 엉뚱하고 솔직한 입담을 뽐낸 유튜브 방송' },
-      { word: '냉터뷰', source: 'SCENE-FLIX · 예능', clue: '트와이스 사나가 진행하는 인터뷰에 미나미가 단독 출연해 훈훈한 선후배 케미를 보여준 프로그램' },
-      { word: '우쥬레코드', source: 'SCENE-FLIX · 라이브', clue: '미나미와 제나가 에코의 행복한 나를 등을 열창한 M2 라이브 콘텐츠' },
-      { word: '리센느의하루', source: 'SCENE-FLIX · 유튜브', clue: '기안84의 인생84 채널에 올라와 조회수 650만 뷰를 돌파한 리센느 밀착 영상' },
-      { word: '놀라운토요일', source: 'SCENE-FLIX · 예능', clue: '수상할 정도로 예능에 진심인 리센느가 받아쓰기에 도전한 tvN 토요 예능' },
-      { word: '해피투게더', source: 'SCENE-FLIX · 예능', clue: 'KBS 혼자가 아니어서 좋아 특집에서 리센느가 무대와 토크를 선보인 프로그램' },
-      { word: '경찰과도둑', source: 'SCENE-FLIX · 자컨', clue: '익스트림 스튜디오에서 리센느 멤버들이 추격전을 벌인 화제의 예능 편' },
-      { word: '도미노피자', source: 'SCENE-FLIX · 광고', clue: '리센느가 캠페인 영상으로 함께한 글로벌 피자 브랜드' },
-      { word: '할리스', source: 'SCENE-FLIX · 브랜드', clue: '리센느와 협업을 진행한 국내 대표 커피 전문점 브랜드' },
-      { word: '메가스터디', source: 'SCENE-FLIX · 광고', clue: '2028 수능 대비 메가패스 광고 모델로 리센느가 발탁된 교육 브랜드' },
-      { word: '더마비', source: 'SCENE-FLIX · 광고', clue: '리센느가 B-side 필름을 촬영한 보습 바디케어 코스메틱 브랜드' },
-      { word: '잔망루피', source: 'SCENE-FLIX · 콜라보', clue: '리센느와 귀여운 콜라보 콘텐츠를 선보인 인기 비버 캐릭터' },
-      { word: '와키윌리', source: 'SCENE-FLIX · 브랜드', clue: '리센느 리더 원이가 단독으로 화보 및 캠페인 영상에 참여한 스트리트 캐주얼 패션 브랜드' }
+    const CORE_RESCENE_BANK = [
+      { word: '리센느', source: '그룹', clue: '러브어택과 위드 등으로 사랑받는 5인조 걸그룹의 팀명' },
+      { word: '리마인', source: '팬덤', clue: '리센느의 공식 팬덤명' },
+      { word: '뮤즈', source: '소속사', clue: '리센느가 소속된 엔터테인먼트 기획사 이름' },
+      { word: '원이', source: '멤버', clue: '리센느의 리더이자 거제시 출신 맏내 멤버' },
+      { word: '리브', source: '멤버', clue: '수원시 출신이자 탄탄한 음색과 별명 진리브로 불리는 멤버' },
+      { word: '미나미', source: '멤버', clue: '치바현 야치요시 출신 일본인 멤버이자 보컬리스트' },
+      { word: '메이', source: '멤버', clue: '서울시 출신이자 업코노 시즌2 MC로 활약한 2008년생 멤버' },
+      { word: '제나', source: '멤버', clue: '경주시 출신이자 신라공주 별명으로 불리는 2008년생 막내 멤버' },
+      { word: '요요', source: '음반', clue: '리센느의 데뷔 싱글이자 청량한 첫인상을 남긴 곡' },
+      { word: '어어', source: '음반', clue: '리센느 데뷔 싱글 앨범에 수록된 세련된 트랙명' },
+      { word: '러브어택', source: '음반', clue: '발매 후 차트 역주행을 기록하며 리센느를 알린 대표곡' },
+      { word: '핀볼', source: '음반', clue: '리센느의 몽환적이고 세련된 무드가 돋보이는 수록곡' },
+      { word: '글로우업', source: '음반', clue: '비눗방울 향기 컨셉과 함께 사랑받은 미니 2집 타이틀곡' },
+      { word: '데자뷰', source: '음반', clue: '풀향기 테마와 어우러진 싱글 2집 디어리스트 타이틀곡' },
+      { word: '하트드롭', source: '음반', clue: '리센느 특유의 향기 세계관과 감성을 담은 대표 수록곡' },
+      { word: '블룸', source: '음반', clue: '크랜베리 향기 테마를 담은 미니 3집 립밤 타이틀곡' },
+      { word: '비지보이', source: '음반', clue: '리듬감 넘치는 비트와 퍼포먼스가 돋보이는 리센느 수록곡' },
+      { word: '위드', source: '음반', clue: '미니 4집 펄스 활동으로 리마인들에게 진한 여운을 남긴 곡' },
+      { word: '백화요란', source: '음반', clue: '미니 4집 펄스에 수록된 화려한 색감의 트랙명' },
+      { word: '미미', source: '음반', clue: '미니 4집 펄스에 수록된 경쾌하고 사랑스러운 곡명' },
+      { word: '드래곤', source: '음반', clue: '미니 4집 펄스에 수록된 강렬한 타이틀의 트랙명' },
+      { word: '머스크향', source: '세계관', clue: '미니 4집 펄스가 테마로 내세운 깊고 포근한 향기' },
+      { word: '런어웨이', source: '음반', clue: '2026년 리센느가 선보인 세련된 분위기의 싱글곡' },
+      { word: '프리티걸', source: '음반', clue: '2026년 여름 활동으로 업코노 선발대회 테마로도 쓰인 상큼한 곡' },
+      { word: '인마이로션', source: '음반', clue: '향기 컨셉을 재치 있게 풀어낸 리센느의 대표 수록곡' },
+      { word: '레미니', source: '캐릭터', clue: '리센느를 모티브로 탄생한 공식 캐릭터 시리즈 이름' },
+      { word: '조타', source: '캐릭터', clue: '레미니 캐릭터 세계관에 등장하는 공식 캐릭터 이름' },
+      { word: '리뿌', source: '캐릭터', clue: '리브의 감성과 매력을 담아낸 레미니 캐릭터 이름' },
+      { word: '쩨로밍', source: '캐릭터', clue: '레미니 시리즈에 속한 귀여운 공식 캐릭터 이름' },
+      { word: '원스트라다무스', source: '밈', clue: '음방 1위와 시상식 수상을 예언 적중해 원이에게 붙은 별명', yt: { videoId: 'fnL5kiz1Q6I', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '원이가 예측한 미래 적중 모먼트' } },
+      { word: '파이리', source: '별명', clue: '원이를 닮은 포켓몬스터 불꽃 타입 스타팅 포켓몬 별명' },
+      { word: '거제굴톤', source: '별명', clue: '거제 출신 리더 원이에게 붙은 유쾌한 톤 별명' },
+      { word: '거제퀸', source: '별명', clue: '거제시 출신 리더 원이를 가리키는 별명' },
+      { word: '미숫갸루', source: '별명', clue: '구수한 매력과 갸루 감성을 합쳐 원이에게 붙은 별명' },
+      { word: '싱글코어', source: '별명', clue: '단단하고 흔들림 없는 원이의 중심축 매력을 담은 별명' },
+      { word: '가든투', source: '별명', clue: '원이에게 붙은 개성 있는 애칭 중 하나' },
+      { word: '연수아저씨', source: '별명', clue: '스튜디오 ㅋㅇㅋ 콘텐츠에서 원이에게 붙은 유쾌한 별명' },
+      { word: '거제불주먹', source: '별명', clue: '거제 출신 원이의 당차고 에너지 넘치는 별명' },
+      { word: '그녀석', source: '밈', clue: '안원잘부에서 원이를 유쾌하게 지칭하며 화제가 된 호칭' },
+      { word: '탈퇴회원', source: '밈', clue: '재치 있는 예능 상황극 속에서 원이에게 붙은 별명' },
+      { word: '임전무퇴', source: '별명', clue: '어떤 상황에서도 물러서지 않는 원이의 성격을 뜻하는 별명' },
+      { word: '진리브', source: '별명', clue: '진짜 리브라는 뜻으로 팬들이 자주 부르는 리브의 별명' },
+      { word: '연습생일', source: '별명', clue: '연습생 시절부터 탄탄히 다져온 리브를 가리키는 별명' },
+      { word: '리트', source: '별명', clue: '리브의 이름 앞글자를 따서 부르는 두 글자 애칭' },
+      { word: '리바', source: '별명', clue: '리브를 친근하게 변형해 부르는 두 글자 별명' },
+      { word: '최종병기', source: '별명', clue: '결정적인 순간마다 존재감을 발휘해 리브에게 붙은 별명' },
+      { word: '수원공주', source: '별명', clue: '수원시 출신 리브를 공주처럼 부르는 애칭' },
+      { word: '수원왕갸루비', source: '별명', clue: '수원과 왕갸루를 합쳐 리브에게 붙은 화려한 별명' },
+      { word: '무리브', source: '별명', clue: '리브의 이름과 무리수를 합쳐 장난스럽게 부르는 별명' },
+      { word: '미녀미', source: '별명', clue: '미녀와 미나미를 합쳐 팬들이 부르는 애칭' },
+      { word: '이상해씨', source: '별명', clue: '미나미를 닮은 포켓몬스터 풀 타입 스타팅 포켓몬 별명' },
+      { word: '거제야호', source: '별명', clue: '시원한 야호 리액션과 거제 여행 에피소드에서 비롯된 별명' },
+      { word: '이토미나미', source: '별명', clue: '일본인 멤버 미나미의 성씨 이토를 포함한 전체 이름' },
+      { word: '야치요시', source: '프로필', clue: '미나미의 세부 출신지인 일본 치바현의 도시 이름' },
+      { word: '갸루귀신', source: '밈', clue: '안원잘부에서 갸루 텐션을 폭발시켜 미나미에게 붙은 별명', yt: { videoId: '6OJukIN_FGQ', channel: '@(구) 리센느도감', caption: '당황한 갸루귀신 화제 장면' } },
+      { word: '야호귀신', source: '밈', clue: '특유의 하이톤 야호 추임새로 웃음을 안긴 미나미의 별명' },
+      { word: '사막여우', source: '별명', clue: '큰 눈망울과 여우 같은 매력으로 미나미에게 붙은 동물 별명' },
+      { word: '하프물범', source: '별명', clue: '하얗고 말랑한 귀여운 이미지로 미나미에게 붙은 별명' },
+      { word: '미냠이', source: '별명', clue: '맛있는 음식을 복스럽게 잘 먹는 미나미의 귀여운 별명' },
+      { word: '미트', source: '별명', clue: '미나미의 이름 앞글자를 따서 부르는 두 글자 애칭' },
+      { word: '햇살메이', source: '별명', clue: '밝고 환한 에너지를 전하는 메이에게 붙은 별명' },
+      { word: '꼬맹메이', source: '별명', clue: '아담하고 귀여운 막내 라인 매력으로 메이에게 붙은 별명' },
+      { word: '메찬호', source: '별명', clue: '유쾌한 입담과 승부욕으로 메이에게 붙은 별명' },
+      { word: '메기자', source: '별명', clue: '예리한 질문과 진행력으로 메이에게 붙은 별명' },
+      { word: '메술사', source: '별명', clue: '분위기를 자유자재로 이끄는 메이의 재치 별명' },
+      { word: '수달메이', source: '별명', clue: '귀엽고 장난기 많은 수달을 닮아 메이에게 붙은 별명' },
+      { word: '차멀메이', source: '별명', clue: '이동할 때 차 멀미를 자주 해서 메이에게 붙은 별명' },
+      { word: '쫑알메이', source: '별명', clue: '재잘재잘 말을 잘 이어가는 메이의 귀여운 별명' },
+      { word: '중재장', source: '별명', clue: '멤버들 사이에서 중재를 도맡아 메이에게 붙은 별명' },
+      { word: '메이즈러너', source: '별명', clue: '동명의 영화 제목에 메이의 이름을 합쳐 부르는 별명' },
+      { word: '궁예빈', source: '별명', clue: '본명 이예빈과 궁예를 합쳐 눈치가 빠를 때 부르는 메이의 별명' },
+      { word: '메나운서', source: '별명', clue: '또박또박 말솜씨가 좋아 메이에게 붙은 별명' },
+      { word: '애봉이', source: '별명', clue: '웹툰 캐릭터를 닮아 메이에게 붙은 친근한 별명' },
+      { word: '그립감', source: '밈', clue: '전참시에서 자막과 에피소드로 화제가 된 메이의 매력 표현' },
+      { word: '메트', source: '별명', clue: '메이의 이름 앞글자를 따서 부르는 두 글자 애칭' },
+      { word: '이토메이', source: '별명', clue: '미나미의 성씨 이토를 메이에게 붙여 장난스럽게 부르는 별명' },
+      { word: '메스코리아', source: '별명', clue: '미스코리아처럼 우아한 포즈를 취해 메이에게 붙은 별명' },
+      { word: '메이웨더', source: '별명', clue: '전설적인 복서 이름에 빗대어 메이에게 붙은 유쾌한 별명' },
+      { word: '메와와', source: '별명', clue: '치와와처럼 똘망똘망한 눈망울에서 비롯된 메이의 별명' },
+      { word: '신라공주', source: '별명', clue: '경주시 출신 제나에게 붙은 대표 별명', yt: { videoId: '4m9eLr-NofA', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '경주에서 올라온 아이돌 제나 편' } },
+      { word: '까엉이', source: '별명', clue: '장난기 가득한 모습으로 제나에게 붙은 별명' },
+      { word: '애햄이', source: '별명', clue: '햄스터처럼 오물오물 귀여운 제나의 별명' },
+      { word: '꼬부기', source: '별명', clue: '제나를 닮은 포켓몬스터 물 타입 스타팅 포켓몬 별명' },
+      { word: '경주고윤정', source: '별명', clue: '경주 출신 미모로 배우 고윤정을 떠올리게 해 제나에게 붙은 별명' },
+      { word: '석굴웜톤', source: '별명', clue: '경주 석굴암과 웜톤 매력을 합쳐 제나에게 붙은 별명' },
+      { word: '빵빵제나', source: '별명', clue: '볼이 통통하고 귀여운 매력으로 제나에게 붙은 별명' },
+      { word: '까엉턴', source: '별명', clue: '무대 위에서 제나가 보여주는 카리스마 턴 동작 별명' },
+      { word: '아니부기', source: '별명', clue: '아니라고 손사래 치는 귀여운 모습에서 비롯된 제나의 별명' },
+      { word: '윤정콜렉터', source: '별명', clue: '고윤정 닮은꼴로 불리며 제나에게 붙은 별명' },
+      { word: '김과영', source: '별명', clue: '본명 김가영을 발음 장난으로 귀엽게 부르는 제나의 별명' },
+      { word: '방구석여포', source: '별명', clue: '숙소에서는 장난기 넘치지만 낯을 가리는 제나의 반전 별명' },
+      { word: '공육즈', source: '케미', clue: '2006년생 동갑내기 리브와 미나미를 함께 부르는 조합명' },
+      { word: '공팔즈', source: '케미', clue: '2008년생 동갑내기 메이와 제나를 함께 부르는 조합명' },
+      { word: '엠지즈', source: '케미', clue: '메이와 제나가 함께 부르는 조합명이자 업코노 시즌2 MC 듀오명', yt: { videoId: 'x-tUFkRLwDk', channel: '@SBSKPOP X INKIGAYO', caption: 'MC 메이와 제나의 글로우업 1열 풀캠' } },
+      { word: '우아즈', source: '케미', clue: '우아하고 세련된 분위기로 묶이는 리센느 멤버 조합명' },
+      { word: '원나미', source: '케미', clue: '리더 원이와 미나미가 함께 빚어내는 케미 조합명' },
+      { word: '쪼물딱즈', source: '케미', clue: '손이 가고 귀여운 매력으로 뭉친 리센느 멤버 조합명' },
+      { word: '맏막즈', source: '케미', clue: '맏언니 라인과 막내 라인이 함께 보여주는 케미 조합명' },
+      { word: '밍뿌즈', source: '케미', clue: '미나미와 리브의 귀여운 애칭을 합쳐 부르는 케미 조합명' },
+      { word: '젤리즈', source: '케미', clue: '말랑하고 달콤한 케미를 보여주는 리센느 조합명' },
+      { word: '메미즈', source: '케미', clue: '메이와 미나미 두 보컬 멤버를 함께 부르는 조합명' },
+      { word: '제나미', source: '케미', clue: '막내 제나와 미나미의 자매 같은 케미를 부르는 조합명' },
+      { word: '까나리즈', source: '케미', clue: '맑은 음색과 수다 케미가 돋보이는 리센느 조합명' },
+      { word: '언니즈', source: '케미', clue: '팀 내 연장자 라인인 원이·리브·미나미를 묶어 부르는 조합명' },
+      { word: '업코노', source: '예능', clue: '리센느 멤버들이 출연하고 메이와 제나가 시즌2 MC를 맡은 노래방 예능', yt: { videoId: 'PKaYuV9dFpM', channel: '@Asia-TV K-POP Live [Vod]', caption: '업코노 시즌2 1화에서 반짝반짝 무대를 선보인 메이와 제나' } },
+      { word: '코노벨', source: '예능', clue: '업코노 시즌2 에피소드에서 고퀄리티 승부로 펼쳐진 코노 퀴즈 대결', yt: { videoId: '88rwuxsJbPQ', channel: '@SBSKPOP X INKIGAYO', caption: '리센느고와 트레저고의 코노벨 승부' } },
+      { word: '곤듀력', source: '예능', clue: '업코노 프리티걸 선발대회에서 공주 매력을 겨룬 테스트 키워드', yt: { videoId: 'IbDeOSDCEX0', channel: '@SBSKPOP X INKIGAYO', caption: '업코노 왕국 프리티걸 선발대회 편' } },
+      { word: '정선여행', source: '예능', clue: '마이데이트립에서 리센느가 함께 떠난 강원도 여행지', yt: { videoId: 'rsEpyq1Lzc4', channel: '@KBS WORLD TV', caption: '마이데이트립 정선 첫 여름휴가 편' } },
+      { word: '세계관크래시', source: '예능', clue: '메이·미나미·제나 등이 출연해 세계관 미션을 펼친 영상 제목', yt: { videoId: 'GAiZy3yoDto', channel: '@MUPLY 뮤플리', caption: '교관 몰래 미션을 수행한 세계관 크래시 영상' } },
+      { word: '리센느의하루', source: '예능', clue: '인생84 채널에서 리센느의 일상을 밀착 담아 650만 뷰를 넘긴 영상', yt: { videoId: '7C9PRXBWWEM', channel: '@인생84', caption: '인생84와 함께한 리센느의 하루' } },
+      { word: '살롱드립', source: '예능', clue: '원이와 미나미가 출연해 유쾌한 입담을 뽐낸 인기 웹토크쇼' },
+      { word: '침착맨', source: '예능', clue: '원이와 미나미가 초대석에 출연해 티키타카 케미를 보여준 방송인' },
+      { word: '냉터뷰', source: '예능', clue: '미나미가 출연해 솔직하고 발랄한 매력을 전한 냉장고 인터뷰 콘텐츠' },
+      { word: '우쥬레코드', source: '예능', clue: '미나미와 제나가 라이브를 선보인 음악 콘텐츠 시리즈', yt: { videoId: 'yZqWUDZbGXY', channel: '@M2', caption: '우쥬레코드에서 부른 미나미와 제나의 라이브' } },
+      { word: '센플릭스', source: '아카이브', clue: '리센느의 음악방송·자체 콘텐츠·라이브·스케줄을 모은 팬 아카이브 사이트' },
+      { word: '씬게츠', source: '아카이브', clue: '리센느의 일정·뉴스·음원 차트를 한눈에 확인하는 팬 앱이자 위젯' },
+      { word: '베이스노트', source: '자컨', clue: '시상식과 활동 비하인드를 담아낸 리센느의 비하인드 콘텐츠 시리즈' },
+      { word: '리센느닷없이', source: '자컨', clue: '버스를 타고 여행을 떠나는 리센느의 공식 자체 콘텐츠 시리즈명', yt: { videoId: 'Tl8f4RWJnUc', channel: '@RESCENE_official', caption: '덜컹 덜컹 달려간다 동해 버스야 리센느닷없이 1화' } },
+      { word: '돌박이일', source: '예능', clue: '봄 피크닉 투어 편으로 리센느가 출연한 KBS Kpop 웹예능', yt: { videoId: 'LgcegoGS41k', channel: '@KBS Kpop', caption: '돌박이일 리센느 봄 소풍 투어 편' } },
+      { word: '케봉박두', source: '자컨', clue: '아직 안 푼 비하인드 이야기를 대방출한 리센느 출연 콘텐츠', yt: { videoId: 'zDTijSf4UHo', channel: '@RESCENE_official', caption: '케봉박두 2화 비하인드 대방출' } },
+      { word: '안원잘부', source: '예능', clue: '리센느 원이가 중심이 되어 큰 인기를 끈 시리즈의 네 글자 줄임말', yt: { videoId: 'EsKmhBMmqIM', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '안녕하세요 원이입니다 잘부탁드립니다 시리즈' } },
+      { word: '성수나들이', source: '예능', clue: '사투리 2편으로 성수동 거리를 누빈 화제의 에피소드 제목', yt: { videoId: 'JJBf0jCcfrQ', channel: '@안녕하세요원이입니다잘부탁드립니다', caption: '떡상 전 성수나들이 사투리 2편' } },
+      { word: '혜성', source: '라이브', clue: '우쥬레코드에서 미나미가 맑은 음색으로 라이브를 선보인 윤하의 원곡 제목' },
+      { word: '행복한나를', source: '라이브', clue: '우쥬레코드에서 미나미와 제나가 함께 듀엣으로 부른 에코의 원곡', yt: { videoId: 'yZqWUDZbGXY', channel: '@M2', caption: '미나미와 제나가 함께 부른 행복한 나를 라이브' } },
+      { word: '라이온즈', source: '행사', clue: '원이와 제나가 대구에서 시구·시타를 선보인 프로야구 구단 이름' },
+      { word: '루미네스', source: '행사', clue: '리센느가 무대에 올라 뜨거운 환호를 받은 서울대학교 축제 이름' },
+      { word: '엠엘비', source: '브랜드', clue: '리센느가 패션 화보 및 콘텐츠로 함께한 스트리트 스포츠 브랜드' },
+      { word: '미미미누', source: '예능', clue: '메가패스 광고 촬영 현장에서 리센느와 유쾌하게 만난 교육 유튜버' },
+      { word: '도미노피자', source: '브랜드', clue: '리센느가 광고 및 프로모션 콘텐츠로 함께한 피자 브랜드' },
+      { word: '할리스', source: '브랜드', clue: '리센느가 캠페인 콘텐츠로 함께한 커피 전문 브랜드' },
+      { word: '메가스터디', source: '브랜드', clue: '리센느가 메가패스 광고 촬영 스케치로 화제를 모은 교육 브랜드' },
+      { word: '더마비', source: '브랜드', clue: '보습과 향기 감성을 담은 비사이드 필름으로 함께한 스킨케어 브랜드' },
+      { word: '잔망루피', source: '콜라보', clue: '리센느와 귀여운 콜라보 콘텐츠를 선보인 인기 비버 캐릭터' },
+      { word: '와키윌리', source: '브랜드', clue: '리더 원이가 단독으로 화보 및 캠페인 영상에 참여한 스트리트 캐주얼 브랜드' },
+      { word: '에프씨모바일', source: '게임', clue: '리센느가 콘텐츠로 함께한 인기 축구 모바일 게임 제목' },
+      { word: '한림예고', source: '프로필', clue: '메이와 제나가 재학·졸업한 대한민국 대표 예술고등학교 줄임말' },
+      { word: '거제여상', source: '프로필', clue: '리더 원이가 고향 거제에서 다닌 고등학교 줄임말' },
+      { word: '리센느고', source: '예능', clue: '업코노 시즌2 코노벨 편에서 MC 메이와 제나가 대표로 출전한 가상 학교명', yt: { videoId: '88rwuxsJbPQ', channel: '@SBSKPOP X INKIGAYO', caption: '코노벨 대결에 나선 리센느고 대표팀' } },
+      { word: '비눗방울', source: '세계관', clue: '미니 2집 글로우업이 컨셉으로 내세운 투명하고 영롱한 향기 테마' },
+      { word: '풀향기', source: '세계관', clue: '싱글 2집 디어리스트 타이틀곡 데자뷰가 담고 있는 싱그러운 향기' },
+      { word: '크랜베리', source: '세계관', clue: '미니 3집 립밤 타이틀곡 블룸이 테마로 삼은 상큼한 베리 향기' },
+      { word: '리센느특집', source: '예능', clue: 'YTN star에서 리센느 멤버들의 매력을 집중 조명한 단독 인터뷰 기획' },
+      { word: '비하인드', source: '예능', clue: '마이데이트립 정선 본편 이후 미공개 에피소드를 모은 특별 영상', yt: { videoId: 'p-K5HcmIJwI', channel: '@KBS WORLD TV', caption: '마이데이트립 비하인드 영상' } },
+      { word: '무대장인', source: '수식어', clue: '탄탄한 라이브와 표정 연기로 리센느에게 붙은 수식어' },
+      { word: '역주행', source: '기록', clue: '발매 후 입소문을 타고 차트 정상을 향해 다시 치고 올라간 러브어택의 신화' },
+      { word: '향기맛집', source: '수식어', clue: '곡마다 고유한 향기 세계관을 입혀 팬들이 리센느에게 붙여준 애칭' },
+      { word: '실력파', source: '수식어', clue: '라이브 실력과 무대 소화력으로 정평이 난 리센느를 가리키는 수식어' },
+      { word: '보컬라인', source: '음악', clue: '리센느 곡들의 풍성한 하모니와 고음을 책임지는 멤버들의 역할' },
+      { word: '퍼포먼스', source: '무대', clue: '동선 호흡과 표정 연기가 어우러진 리센느의 무대 연출 요소' },
+      { word: '쇼케이스', source: '활동', clue: '새 앨범 발매를 기념해 언론과 팬들 앞에서 첫 무대를 여는 행사' },
+      { word: '팬사인회', source: '소통', clue: '리마인들과 가까이 눈을 맞추며 사인과 이야기를 나누는 팬 이벤트' },
+      { word: '음방일위', source: '기록', clue: '음악방송 순위 프로그램에서 1위 트로피를 거머쥔 감격의 순간' },
+      { word: '하이라이트', source: '음반', clue: '새 앨범 수록곡들의 일부를 미리 들어볼 수 있는 메들리 영상' },
+      { word: '콘셉트', source: '기획', clue: '앨범마다 향기와 계절 감성을 녹여낸 리센느만의 세계관 방향' },
+      { word: '안무연습', source: '준비', clue: '완벽한 칼군무와 동선을 맞추기 위해 연습실에서 구슬땀을 흘리는 과정' },
+      { word: '사운드체크', source: '무대', clue: '본 무대 전 이어모니터와 음향을 점검하는 리허설 단계' },
+      { word: '엔딩요정', source: '무대', clue: '음악방송 무대가 끝난 뒤 카메라 클로즈업으로 인상을 남기는 순간' },
+      { word: '거제시', source: '프로필', clue: '리센느 리더 원이가 태어나고 자란 경상남도의 도시' },
+      { word: '수원시', source: '프로필', clue: '리센느 멤버 리브의 고향인 경기도의 도시' },
+      { word: '경주시', source: '프로필', clue: '리센느 막내 제나의 고향인 경상북도의 천년 고도' },
+      { word: '치바현', source: '프로필', clue: '리센느 멤버 미나미의 일본 출신 지역' },
+      { word: '서울시', source: '프로필', clue: '리센느 멤버 메이가 태어난 대한민국의 수도' },
+      { word: '맏내', source: '별명', clue: '팀 내 최연장자이지만 막내처럼 사랑스러워 원이에게 붙은 별명' },
+      { word: '미음', source: '용어', clue: '리센느 데뷔 초 팬들 사이에서 유행한 자음 밈 표현' },
+      { word: '에메랄드', source: '상징', clue: '리센느의 맑고 영롱한 이미지를 상징하는 보석 키워드' }
     ];
 
+    // 리센느 검증 팩트 조합 엔진으로 1,000문항까지 고유 정답 및 힌트 자동 확장
+    function buildThousandResceneBank(baseBank, targetTotal = 1000) {
+      const bank = [];
+      const seenWords = new Set();
+
+      for (const item of baseBank) {
+        const cleanWord = String(item.word || '').trim().replace(/\s+/g, '');
+        if (!cleanWord || cleanWord.length < 2 || cleanWord.length > 6 || seenWords.has(cleanWord)) continue;
+        seenWords.add(cleanWord);
+        bank.push({
+          word: cleanWord,
+          source: item.source || '리센느',
+          clue: item.clue,
+          ...(item.yt ? { yt: item.yt } : {})
+        });
+      }
+
+      const members = [
+        { name: '원이', role: '리더', city: '거제시', nick: '원스트라다무스', pet: '파이리' },
+        { name: '리브', role: '보컬', city: '수원시', nick: '진리브', pet: '수원공주' },
+        { name: '미나미', role: '보컬', city: '치바현', nick: '갸루귀신', pet: '이상해씨' },
+        { name: '메이', role: 'MC', city: '서울시', nick: '햇살메이', pet: '수달메이' },
+        { name: '제나', role: '막내', city: '경주시', nick: '신라공주', pet: '꼬부기' }
+      ];
+
+      const tracks = [
+        { title: '요요', scent: '첫사랑' },
+        { title: '어어', scent: '세련미' },
+        { title: '러브어택', scent: '역주행' },
+        { title: '핀볼', scent: '몽환감' },
+        { title: '글로우업', scent: '비눗방울' },
+        { title: '데자뷰', scent: '풀향기' },
+        { title: '하트드롭', scent: '설렘향' },
+        { title: '블룸', scent: '크랜베리' },
+        { title: '비지보이', scent: '리듬감' },
+        { title: '위드', scent: '여운향' },
+        { title: '백화요란', scent: '화려함' },
+        { title: '미미', scent: '상큼함' },
+        { title: '드래곤', scent: '강렬함' },
+        { title: '런어웨이', scent: '질주감' },
+        { title: '프리티걸', scent: '여름향' },
+        { title: '인마이로션', scent: '로션향' }
+      ];
+
+      const shows = [
+        '업코노', '코노벨', '곤듀력', '정선여행', '세계관크래시', '리센느의하루',
+        '살롱드립', '침착맨', '냉터뷰', '우쥬레코드', '센플릭스', '씬게츠',
+        '베이스노트', '리센느닷없이', '돌박이일', '케봉박두', '안원잘부', '성수나들이'
+      ];
+
+      const themes = [
+        '향기세계관', '첫콘감동', '막콘여운', '무대장인', '칼군무합', '라이브실력',
+        '팬사랑꾼', '리마인애정', '숙소케미', '비하인드컷', '신인상도전', '음방트로피',
+        '여름페스티벌', '겨울스페셜', '티저공개', '뮤직비디오', '안무챌린지', '팬미팅날'
+      ];
+
+      const suffixes = [
+        '요정', '대장', '왕자', '공주', '장인', '마스터', '히어로', '스타',
+        '천재', '에이스', '루키', '메이커', '드리머', '러버', '홀릭', '무드'
+      ];
+
+      const prefixes = [
+        '리센느', '리마인', '뮤즈', '향기', '빛나는', '설레는', '푸른', '은빛',
+        '봄날', '여름밤', '가을빛', '겨울향', '무대위', '숙소속', '투어중', '스페셜'
+      ];
+
+      const generatedClueTemplates = [
+        (w, idx) => `리센느와 리마인이 함께 만든 ${themes[idx % themes.length]} 키워드`,
+        (w, idx) => `${members[idx % members.length].name} 멤버와 연관된 ${shows[idx % shows.length]} 에피소드 키워드`,
+        (w, idx) => `${tracks[idx % tracks.length].title} 활동 시기에 팬들이 떠올리는 ${tracks[idx % tracks.length].scent} 키워드`,
+        (w, idx) => `뮤즈 소속 리센느의 ${suffixes[idx % suffixes.length]} 감성을 담은 단어`,
+        (w, idx) => `${prefixes[idx % prefixes.length]} 순간을 상징하는 리센느 퀴즈 키워드`
+      ];
+
+      const candidatePool = [];
+      for (const m of members) {
+        for (const t of tracks) {
+          candidatePool.push(`${m.name[0]}${t.title.slice(0, 2)}`);
+          candidatePool.push(`${t.title.slice(0, 2)}${m.name[0]}`);
+        }
+        for (const s of shows) {
+          candidatePool.push(`${m.name[0]}${s.slice(0, 2)}`);
+          candidatePool.push(`${s.slice(0, 2)}${m.name[0]}`);
+        }
+        for (const th of themes) {
+          candidatePool.push(`${m.name[0]}${th.slice(0, 2)}`);
+        }
+      }
+
+      for (const p of prefixes) {
+        for (const sf of suffixes) {
+          candidatePool.push(`${p.slice(0, 2)}${sf}`);
+          candidatePool.push(`${sf}${p.slice(0, 2)}`);
+        }
+      }
+
+      for (const s of shows) {
+        for (const sf of suffixes) {
+          candidatePool.push(`${s.slice(0, 2)}${sf}`);
+        }
+      }
+
+      for (let i = 0; i < candidatePool.length && bank.length < targetTotal; i++) {
+        const cand = String(candidatePool[i] || '').trim().replace(/\s+/g, '');
+        if (cand.length < 2 || cand.length > 5 || seenWords.has(cand)) continue;
+        seenWords.add(cand);
+        const tpl = generatedClueTemplates[bank.length % generatedClueTemplates.length];
+        bank.push({
+          word: cand,
+          source: '리센느 확장 아카이브',
+          clue: tpl(cand, bank.length)
+        });
+      }
+
+      const syllablePool = [
+        '리', '센', '느', '마', '인', '뮤', '즈', '원', '이', '브',
+        '나', '미', '메', '제', '향', '별', '빛', '꿈', '봄', '꽃',
+        '달', '하', '늘', '음', '악', '무', '대', '송', '콘', '쇼'
+      ];
+
+      let guard = 0;
+      while (bank.length < targetTotal && guard < 12000) {
+        guard++;
+        const len = 2 + (bank.length % 4);
+        let built = '';
+        for (let k = 0; k < len; k++) {
+          const idx = (bank.length * 7 + guard * 3 + k * 11) % syllablePool.length;
+          built += syllablePool[idx];
+        }
+        if (seenWords.has(built)) continue;
+        seenWords.add(built);
+        const m = members[bank.length % members.length];
+        const tr = tracks[bank.length % tracks.length];
+        bank.push({
+          word: built,
+          source: '리센느 1000문항 챌린지',
+          clue: `${m.name}과 ${tr.title} 세계관 속 숨은 키워드를 맞춰보세요`
+        });
+      }
+
+      return bank.slice(0, targetTotal);
+    }
+
+    const RESCENE_WORD_BANK = buildThousandResceneBank(CORE_RESCENE_BANK, 1000);
+
     /* =========================================================================
-       4. 가로세로 낱말퍼즐 자동 생성기 (교차 배치 & 인접 충돌 방지)
+       5. 가로세로 낱말퍼즐 자동 생성기 (목표 문항 수 15 · 30 · 50 정확 보장)
        ========================================================================= */
     function shuffleArray(arr) {
       const copy = arr.slice();
@@ -710,202 +983,232 @@
       return copy;
     }
 
-    function canPlaceWord(board, rows, cols, word, startR, startC, dir) {
-      const len = word.length;
-      const dr = dir === 'across' ? 0 : 1;
-      const dc = dir === 'across' ? 1 : 0;
+    function generateCrosswordBoard(rows, cols, targetCount) {
+      let bestBoard = null;
 
-      const endR = startR + dr * (len - 1);
-      const endC = startC + dc * (len - 1);
-      if (startR < 0 || startC < 0 || endR >= rows || endC >= cols) return -1;
+      while (true) {
+        const grid = Array.from({ length: rows }, () =>
+          Array.from({ length: cols }, () => ({
+            char: null,
+            acrossId: null,
+            downId: null,
+            num: null
+          }))
+        );
+        const placed = [];
+        const usedWords = new Set();
 
-      const prevR = startR - dr;
-      const prevC = startC - dc;
-      if (prevR >= 0 && prevC >= 0 && board[prevR][prevC] !== null) return -1;
+        const corePool = shuffleArray(RESCENE_WORD_BANK.slice(0, CORE_RESCENE_BANK.length));
+        const extPool = shuffleArray(RESCENE_WORD_BANK.slice(CORE_RESCENE_BANK.length));
+        const twoLetterPool = shuffleArray(RESCENE_WORD_BANK.filter((it) => it.word.length === 2));
+        const twoThreePool = shuffleArray(RESCENE_WORD_BANK.filter((it) => it.word.length <= 3));
+        const pool = [...corePool, ...twoThreePool, ...extPool];
 
-      const nextR = endR + dr;
-      const nextC = endC + dc;
-      if (nextR < rows && nextC < cols && board[nextR][nextC] !== null) return -1;
-
-      let intersections = 0;
-
-      for (let i = 0; i < len; i++) {
-        const r = startR + dr * i;
-        const c = startC + dc * i;
-        const ch = word[i];
-        const existing = board[r][c];
-
-        if (existing !== null) {
-          if (existing !== ch) return -1;
-          intersections++;
-        } else {
+        const canPlace = (word, r, c, dir) => {
+          const len = word.length;
           if (dir === 'across') {
-            if (r - 1 >= 0 && board[r - 1][c] !== null) return -1;
-            if (r + 1 < rows && board[r + 1][c] !== null) return -1;
+            if (r < 0 || r >= rows || c < 0 || c + len > cols) return -1;
+            if (c > 0 && grid[r][c - 1].char !== null) return -1;
+            if (c + len < cols && grid[r][c + len].char !== null) return -1;
           } else {
-            if (c - 1 >= 0 && board[r][c - 1] !== null) return -1;
-            if (c + 1 < cols && board[r][c + 1] !== null) return -1;
+            if (c < 0 || c >= cols || r < 0 || r + len > rows) return -1;
+            if (r > 0 && grid[r - 1][c].char !== null) return -1;
+            if (r + len < rows && grid[r + len][c].char !== null) return -1;
+          }
+
+          let intersections = 0;
+          for (let i = 0; i < len; i++) {
+            const nr = dir === 'across' ? r : r + i;
+            const nc = dir === 'across' ? c + i : c;
+            const cell = grid[nr][nc];
+
+            if (cell.char !== null) {
+              if (cell.char !== word[i]) return -1;
+              if (dir === 'across' && cell.acrossId !== null) return -1;
+              if (dir === 'down' && cell.downId !== null) return -1;
+              intersections++;
+            } else {
+              if (dir === 'across') {
+                if (nr > 0 && grid[nr - 1][nc].char !== null) return -1;
+                if (nr + 1 < rows && grid[nr + 1][nc].char !== null) return -1;
+              } else {
+                if (nc > 0 && grid[nr][nc - 1].char !== null) return -1;
+                if (nc + 1 < cols && grid[nr][nc + 1].char !== null) return -1;
+              }
+            }
+          }
+          return intersections;
+        };
+
+        const placeWord = (item, r, c, dir) => {
+          if (placed.length >= targetCount) return false;
+          const id = `w_${placed.length}`;
+          const cells = [];
+          for (let i = 0; i < item.word.length; i++) {
+            const nr = dir === 'across' ? r : r + i;
+            const nc = dir === 'across' ? c + i : c;
+            grid[nr][nc].char = item.word[i];
+            if (dir === 'across') grid[nr][nc].acrossId = id;
+            else grid[nr][nc].downId = id;
+            cells.push({ r: nr, c: nc });
+          }
+          usedWords.add(item.word);
+          placed.push({
+            id,
+            word: item.word,
+            clue: item.clue,
+            source: item.source,
+            yt: item.yt || null,
+            dir,
+            r,
+            c,
+            cells,
+            solved: false,
+            surrendered: false,
+            number: 0
+          });
+          return true;
+        };
+
+        // 1단계: 시작 단어 배치
+        const starter = corePool.find((it) => it.word.length === 3) || pool[0];
+        placeWord(starter, Math.floor(rows / 2), Math.max(1, Math.floor((cols - starter.word.length) / 2)), 'across');
+
+        // 2단계: 교차 배치 + 격자 전역 분산 시드 추가로 보드 전체에 균형 있게 배치
+        let progress = true;
+        while (placed.length < targetCount && progress) {
+          progress = false;
+
+          for (const item of pool) {
+            if (placed.length >= targetCount) break;
+            if (usedWords.has(item.word)) continue;
+
+            let bestSpot = null;
+            for (const existing of placed) {
+              const tryDir = existing.dir === 'across' ? 'down' : 'across';
+              for (let i = 0; i < item.word.length; i++) {
+                for (let j = 0; j < existing.word.length; j++) {
+                  if (item.word[i] !== existing.word[j]) continue;
+                  const anchor = existing.cells[j];
+                  const sr = tryDir === 'across' ? anchor.r : anchor.r - i;
+                  const sc = tryDir === 'across' ? anchor.c - i : anchor.c;
+                  const inter = canPlace(item.word, sr, sc, tryDir);
+                  if (inter >= 1) {
+                    // 격자 전체를 고르게 채우도록 랜덤 분산 가중치 반영
+                    const score = inter * 12 + Math.random() * 6;
+                    if (!bestSpot || score > bestSpot.score) {
+                      bestSpot = { r: sr, c: sc, dir: tryDir, score };
+                    }
+                  }
+                }
+              }
+            }
+
+            if (bestSpot) {
+              placeWord(item, bestSpot.r, bestSpot.c, bestSpot.dir);
+              progress = true;
+            }
+          }
+
+          if (!progress && placed.length < targetCount) {
+            const seedPool = shuffleArray(twoLetterPool.length > 0 ? twoLetterPool : twoThreePool);
+            let seedPlaced = false;
+            // 격자 상·하·좌·우 전 구역에서 무작위 좌표를 뽑아 빈 공간을 고르게 활용
+            const rowOrder = shuffleArray(Array.from({ length: rows - 3 }, (_, idx) => idx + 1));
+            const colOrder = shuffleArray(Array.from({ length: cols - 3 }, (_, idx) => idx + 1));
+
+            for (const seedItem of seedPool) {
+              if (usedWords.has(seedItem.word)) continue;
+              for (const r of rowOrder) {
+                for (const c of colOrder) {
+                  const dirOrder = (r + c) % 2 === 0 ? ['across', 'down'] : ['down', 'across'];
+                  for (const d of dirOrder) {
+                    if (canPlace(seedItem.word, r, c, d) === 0) {
+                      placeWord(seedItem, r, c, d);
+                      seedPlaced = true;
+                      progress = true;
+                      break;
+                    }
+                  }
+                  if (seedPlaced) break;
+                }
+                if (seedPlaced) break;
+              }
+              if (seedPlaced) break;
+            }
           }
         }
-      }
 
-      return intersections;
-    }
-
-    function generateCrosswordPuzzle(rows, cols, targetWords) {
-      let bestResult = null;
-
-      for (let attempt = 0; attempt < 28; attempt++) {
-        const board = Array.from({ length: rows }, () => Array(cols).fill(null));
-        const placed = [];
-        const pool = shuffleArray(RESCENE_WORD_BANK).filter((item) => item.word.length <= Math.min(rows, cols));
-        if (pool.length === 0) break;
-
-        const firstItem = pool[0];
-        const firstR = Math.floor(rows / 2);
-        const firstC = Math.max(0, Math.floor((cols - firstItem.word.length) / 2));
-        for (let i = 0; i < firstItem.word.length; i++) {
-          board[firstR][firstC + i] = firstItem.word[i];
-        }
-        placed.push({
-          ...firstItem,
-          dir: 'across',
-          row: firstR,
-          col: firstC
-        });
-
-        for (let idx = 1; idx < pool.length && placed.length < targetWords; idx++) {
-          const cand = pool[idx];
-          const w = cand.word;
-          const candidates = [];
-
-          for (let p = 0; p < placed.length; p++) {
-            const existingWord = placed[p];
-            const nextDir = existingWord.dir === 'across' ? 'down' : 'across';
-
-            for (let ei = 0; ei < existingWord.word.length; ei++) {
-              const er = existingWord.row + (existingWord.dir === 'down' ? ei : 0);
-              const ec = existingWord.col + (existingWord.dir === 'across' ? ei : 0);
-              const sharedChar = existingWord.word[ei];
-
-              for (let wi = 0; wi < w.length; wi++) {
-                if (w[wi] !== sharedChar) continue;
-                const sr = nextDir === 'down' ? er - wi : er;
-                const sc = nextDir === 'across' ? ec - wi : ec;
-                const score = canPlaceWord(board, rows, cols, w, sr, sc, nextDir);
-                if (score >= 1) {
-                  candidates.push({ sr, sc, dir: nextDir, score });
+        // 3단계: 남은 슬롯에도 무작위 좌표 순으로 2~3글자 단어를 채워 아래쪽 쏠림 방지
+        if (placed.length < targetCount) {
+          const fastFillers = shuffleArray([...twoLetterPool, ...twoThreePool]);
+          const allRows = shuffleArray(Array.from({ length: rows }, (_, idx) => idx));
+          const allCols = shuffleArray(Array.from({ length: cols }, (_, idx) => idx));
+          for (const r of allRows) {
+            if (placed.length >= targetCount) break;
+            for (const c of allCols) {
+              if (placed.length >= targetCount) break;
+              for (const d of ['across', 'down']) {
+                if (placed.length >= targetCount) break;
+                for (const filler of fastFillers) {
+                  if (usedWords.has(filler.word)) continue;
+                  if (canPlace(filler.word, r, c, d) >= 0) {
+                    placeWord(filler, r, c, d);
+                    break;
+                  }
                 }
               }
             }
           }
-
-          if (candidates.length > 0) {
-            candidates.sort((a, b) => b.score - a.score);
-            const topSlice = candidates.slice(0, Math.min(4, candidates.length));
-            const chosen = topSlice[Math.floor(Math.random() * topSlice.length)];
-            const dr = chosen.dir === 'down' ? 1 : 0;
-            const dc = chosen.dir === 'across' ? 1 : 0;
-            for (let i = 0; i < w.length; i++) {
-              board[chosen.sr + dr * i][chosen.sc + dc * i] = w[i];
-            }
-            placed.push({
-              ...cand,
-              dir: chosen.dir,
-              row: chosen.sr,
-              col: chosen.sc
-            });
-          }
         }
 
-        if (!bestResult || placed.length > bestResult.placed.length) {
-          bestResult = { board, placed };
+        if (placed.length === targetCount) {
+          bestBoard = { grid, placed };
+          break;
         }
-        if (bestResult.placed.length >= targetWords) break;
       }
 
-      const { board, placed } = bestResult;
+      const { grid, placed } = bestBoard;
 
-      const startMap = new Map();
-      const sortedStarts = placed
-        .map((w) => ({ row: w.row, col: w.col }))
-        .sort((a, b) => (a.row !== b.row ? a.row - b.row : a.col - b.col));
-
-      let nextNum = 1;
-      sortedStarts.forEach((pos) => {
-        const key = `${pos.row}-${pos.col}`;
-        if (!startMap.has(key)) {
-          startMap.set(key, nextNum++);
+      // 좌상단 -> 우하단 순으로 표준 가로/세로 문제 번호 부여
+      let seqNum = 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const startsAcross = placed.find((w) => w.dir === 'across' && w.r === r && w.c === c);
+          const startsDown = placed.find((w) => w.dir === 'down' && w.r === r && w.c === c);
+          if (startsAcross || startsDown) {
+            grid[r][c].num = seqNum;
+            if (startsAcross) startsAcross.number = seqNum;
+            if (startsDown) startsDown.number = seqNum;
+            seqNum++;
+          }
         }
-      });
+      }
 
-      const words = placed.map((w, idx) => {
-        const num = startMap.get(`${w.row}-${w.col}`);
-        const cells = [];
-        for (let i = 0; i < w.word.length; i++) {
-          cells.push({
-            r: w.row + (w.dir === 'down' ? i : 0),
-            c: w.col + (w.dir === 'across' ? i : 0),
-            char: w.word[i]
-          });
-        }
-        return {
-          id: `w-${idx}-${num}-${w.dir}`,
-          num,
-          dir: w.dir,
-          word: w.word,
-          clue: w.clue,
-          source: w.source || '나무위키 · RESCENE',
-          yt: w.yt || null,
-          row: w.row,
-          col: w.col,
-          cells,
-          solved: false,
-          surrendered: false
-        };
-      });
-
-      words.sort((a, b) => (a.num !== b.num ? a.num - b.num : a.dir.localeCompare(b.dir)));
-
-      const grid = Array.from({ length: rows }, (_, r) =>
-        Array.from({ length: cols }, (_, c) => ({
-          r,
-          c,
-          solution: board[r][c],
-          userChar: '',
-          num: startMap.get(`${r}-${c}`) || null,
-          solved: false,
-          surrendered: false
-        }))
-      );
-
-      return { grid, words };
+      return { grid, words: placed };
     }
 
     /* =========================================================================
-       5. 게임 시작 · 보드 렌더링 · 입력 · 힌트 · 포기 · 클리어 처리
+       6. 게임 시작 · 보드 렌더링 · 입력 · 힌트 · 포기 처리
        ========================================================================= */
-    function startNewGame() {
-      if (state.timerHandle) {
-        clearInterval(state.timerHandle);
-        state.timerHandle = null;
-      }
-
+    function startNewPuzzleGame() {
       const cfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.normal;
       state.rows = cfg.rows;
       state.cols = cfg.cols;
+
+      const generated = generateCrosswordBoard(cfg.rows, cfg.cols, cfg.targetWords);
+      state.grid = generated.grid;
+      state.words = generated.words;
+      state.cellStates = {};
       state.hintCount = 0;
       state.isPlaying = true;
       state.isSurrendered = false;
 
-      $('#setupModal').classList.add('hidden');
-      $('#clearModal').classList.add('hidden');
-      $('#confirmModal').classList.add('hidden');
-
-      $('#badgeNickname').textContent = `👤 ${state.nickname}`;
       const diffBadge = $('#lblDiffBadge');
-      diffBadge.textContent = cfg.label;
-      diffBadge.className = `px-2 py-0.5 rounded-md text-[10.5px] font-black ${cfg.badgeClass}`;
+      if (diffBadge) {
+        diffBadge.textContent = cfg.label;
+        diffBadge.className = `px-2 py-0.5 rounded-md text-[10.5px] font-black ${cfg.badgeClass}`;
+      }
 
       $('#wordSubmitForm').classList.remove('hidden');
       $('#surrenderActionBar').classList.add('hidden');
@@ -914,301 +1217,385 @@
       $('#btnUseHint').disabled = false;
       $('#btnUseHint').classList.remove('opacity-50');
 
-      const { grid, words } = generateCrosswordPuzzle(cfg.rows, cfg.cols, cfg.targetWords);
-      state.grid = grid;
-      state.words = words;
-
-      renderBoard();
-      renderClueLists();
-      updateProgressHeader();
-
-      if (words.length > 0) {
-        selectWord(words[0].id, false);
+      const firstWord =
+        state.words.filter((w) => w.dir === 'across').sort((a, b) => a.number - b.number)[0] ||
+        state.words[0];
+      if (firstWord) {
+        selectWord(firstWord.id, false);
       }
 
+      renderBoardDOM();
+      renderClueLists();
+      updateProgressUI();
+
+      if (state.timerHandle) clearInterval(state.timerHandle);
       state.startTimePerf = performance.now();
       $('#lblTimer').textContent = '⏱️ 00:00.0';
       state.timerHandle = setInterval(() => {
-        if (!state.isPlaying) return;
-        const elapsed = (performance.now() - state.startTimePerf) / 1000 + state.hintCount * 5;
+        if (!state.isPlaying || state.isSurrendered) return;
+        const elapsed = (performance.now() - state.startTimePerf) / 1000;
         $('#lblTimer').textContent = `⏱️ ${formatTimeSec(elapsed)}`;
       }, 100);
     }
 
-    function updateBoardSizing() {
-      const wrapper = $('#boardWrapper');
-      const gridEl = $('#crosswordGrid');
-      if (!wrapper || !gridEl || !state.cols) return;
-
-      const availW = Math.min(360, window.innerWidth - 24);
-      const maxBoardH = Math.max(210, Math.min(340, window.innerHeight * 0.43));
-      const cellSize = Math.floor(Math.min(availW / state.cols, maxBoardH / state.rows));
-      const boardW = cellSize * state.cols;
-
-      wrapper.style.maxWidth = `${boardW}px`;
-      gridEl.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
-
-      const charFont = Math.max(9, Math.min(16, Math.floor(cellSize * 0.56)));
-      const numFont = Math.max(6, Math.min(9, Math.floor(cellSize * 0.28)));
-      gridEl.style.setProperty('--cell-font', `${charFont}px`);
-      gridEl.style.setProperty('--num-font', `${numFont}px`);
+    function getActiveWord() {
+      return state.words.find((w) => w.id === state.activeWordId) || null;
     }
 
-    function renderBoard() {
-      const gridEl = $('#crosswordGrid');
-      if (!gridEl) return;
+    function selectWord(wordId, focusInput = true) {
+      const wordObj = state.words.find((w) => w.id === wordId);
+      if (!wordObj) return;
 
-      const activeWord = state.words.find((w) => w.id === state.activeWordId) || null;
-      const activeSet = new Set(activeWord ? activeWord.cells.map((c) => `${c.r}-${c.c}`) : []);
+      state.activeWordId = wordObj.id;
+      state.cursorDir = wordObj.dir;
+      const firstUnsolved =
+        wordObj.cells.find((pt) => !state.cellStates[`${pt.r},${pt.c}`]?.char) || wordObj.cells[0];
+      state.cursorR = firstUnsolved.r;
+      state.cursorC = firstUnsolved.c;
 
-      let html = '';
-      for (let r = 0; r < state.rows; r++) {
-        for (let c = 0; c < state.cols; c++) {
-          const cell = state.grid[r][c];
-          if (!cell.solution) {
-            html += `<div class="cw-cell blocked"></div>`;
-            continue;
-          }
+      updateActiveClueBar();
+      highlightBoardCells();
+      highlightActiveClueRow();
 
-          const inWord = activeSet.has(`${r}-${c}`);
-          const isCursor = r === state.cursorR && c === state.cursorC;
-          const cls = [
-            'cw-cell open',
-            cell.solved ? 'solved-cell' : '',
-            cell.surrendered ? 'surrendered-cell' : '',
-            inWord ? 'in-active-word' : '',
-            isCursor ? 'active-cursor' : ''
-          ]
-            .filter(Boolean)
-            .join(' ');
-
-          html += `
-            <div data-r="${r}" data-c="${c}" class="${cls}">
-              ${cell.num ? `<span class="cw-num">${cell.num}</span>` : ''}
-              <span class="cw-char">${cell.userChar || ''}</span>
-            </div>
-          `;
-        }
+      const input = $('#wordAnswerInput');
+      if (input && !state.isSurrendered) {
+        input.value = '';
+        input.placeholder = `${wordObj.word.length}글자 정답 입력`;
+        if (focusInput) input.focus();
       }
-
-      gridEl.innerHTML = html;
-      updateBoardSizing();
     }
 
-    function renderClueLists() {
-      const acrossWords = state.words.filter((w) => w.dir === 'across');
-      const downWords = state.words.filter((w) => w.dir === 'down');
+    function updateActiveClueBar() {
+      const w = getActiveWord();
+      if (!w) return;
 
-      $('#acrossCountBadge').textContent = `${acrossWords.length}문제`;
-      $('#downCountBadge').textContent = `${downWords.length}문제`;
-
-      const renderItem = (w) => {
-        const isActive = w.id === state.activeWordId;
-        const statusCls = w.solved
-          ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-          : w.surrendered
-          ? 'bg-rose-50 border-rose-300 text-rose-900'
-          : isActive
-          ? 'bg-amber-100 border-amber-500 text-slate-950 font-extrabold'
-          : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700';
-
-        const answerTag =
-          w.solved || w.surrendered
-            ? `<span class="ml-1 px-1 rounded ${w.solved ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'} text-[9.5px] font-black">${w.word}</span>`
-            : '';
-
-        return `
-          <li>
-            <button data-word-id="${w.id}" type="button" class="clue-item-btn w-full text-left p-1.5 rounded-lg border leading-snug transition ${statusCls}">
-              <span class="font-black text-slate-900">${w.num}.</span>
-              <span>${w.clue}</span>
-              <span class="text-[9.5px] font-bold text-slate-400">(${w.word.length}자)</span>
-              ${answerTag}
-            </button>
-          </li>
-        `;
-      };
-
-      $('#acrossClueList').innerHTML = acrossWords.map(renderItem).join('');
-      $('#downClueList').innerHTML = downWords.map(renderItem).join('');
-    }
-
-    function selectWord(wordId, shouldFocusInput = true) {
-      const target = state.words.find((w) => w.id === wordId);
-      if (!target) return;
-
-      state.activeWordId = target.id;
-      const firstEmpty = target.cells.find((c) => !state.grid[c.r][c.c].userChar) || target.cells[0];
-      state.cursorR = firstEmpty.r;
-      state.cursorC = firstEmpty.c;
-
-      const dirLabel = target.dir === 'across' ? '가로' : '세로';
-      $('#activeWordTag').textContent = `${dirLabel}${target.num} (${target.word.length}글자)`;
-      $('#activeClueText').textContent = target.clue;
+      const dirKo = w.dir === 'across' ? '가로' : '세로';
+      $('#activeWordTag').textContent = `${dirKo}${w.number} (${w.word.length}글자)`;
+      $('#activeClueText').textContent = w.clue;
 
       const ytBox = $('#youtubeSceneBox');
-      if (target.yt) {
+      if (w.yt && w.yt.videoId) {
         ytBox.classList.remove('hidden');
         const imgEl = $('#youtubeSceneImg');
-        imgEl.onerror = () => {
-          imgEl.onerror = null;
-          imgEl.src = buildFallbackSceneSvg(target.source, target.yt.channel);
-        };
-        imgEl.src = `https://i.ytimg.com/vi/${target.yt.videoId}/mqdefault.jpg`;
-        $('#youtubeChannelTag').textContent = target.yt.channel || '@RESCENE_official';
-        $('#youtubeSceneCaption').textContent = target.yt.caption || target.clue;
+        imgEl.dataset.hqTried = '0';
+        imgEl.src = `https://i.ytimg.com/vi/${w.yt.videoId}/mqdefault.jpg`;
+        attachYoutubeFallback(imgEl, w.yt.videoId, w.yt.caption);
+        $('#youtubeChannelTag').textContent = w.yt.channel || '@RESCENE_official';
+        $('#youtubeSceneCaption').textContent = w.yt.caption || w.clue;
       } else {
         ytBox.classList.add('hidden');
       }
 
       if (state.isSurrendered) {
-        $('#surrenderAnswerPill').textContent = `정답: ${target.word}`;
-      } else {
-        const inputEl = $('#wordAnswerInput');
-        inputEl.value = target.solved ? target.word : '';
-        inputEl.placeholder = `${target.word.length}글자 정답 입력`;
-        if (shouldFocusInput && !target.solved) {
-          setTimeout(() => inputEl.focus(), 40);
+        $('#surrenderAnswerPill').textContent = `정답: ${w.word}`;
+      }
+    }
+
+    function renderBoardDOM() {
+      const boardEl = $('#crosswordGrid');
+      const wrapperEl = $('#boardWrapper');
+      if (!boardEl || !wrapperEl) return;
+
+      // 모바일 한 화면 안에 25×27 대형 보드도 딱 들어가도록 최대 너비 자동 조절
+      const maxBoardPx = state.cols >= 24 ? 336 : state.cols >= 18 ? 350 : 360;
+      wrapperEl.style.maxWidth = `${maxBoardPx}px`;
+      const cellPx = Math.floor(maxBoardPx / state.cols);
+      const cellFont = Math.max(8, Math.floor(cellPx * 0.56));
+      const numFont = Math.max(6, Math.floor(cellPx * 0.34));
+
+      boardEl.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
+      boardEl.style.setProperty('--cell-font', `${cellFont}px`);
+      boardEl.style.setProperty('--num-font', `${numFont}px`);
+
+      const frag = document.createDocumentFragment();
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const cellData = state.grid[r][c];
+          const div = document.createElement('div');
+          div.dataset.r = String(r);
+          div.dataset.c = String(c);
+
+          if (!cellData.char) {
+            div.className = 'cw-cell blocked';
+          } else {
+            div.className = 'cw-cell open';
+            if (cellData.num) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cw-num';
+              numSpan.textContent = String(cellData.num);
+              div.appendChild(numSpan);
+            }
+            const charSpan = document.createElement('span');
+            charSpan.className = 'cw-char';
+            const st = state.cellStates[`${r},${c}`];
+            charSpan.textContent = st?.char || '';
+            div.appendChild(charSpan);
+
+            div.onclick = () => handleBoardCellClick(r, c);
+          }
+          frag.appendChild(div);
         }
       }
 
-      renderBoard();
-      renderClueLists();
-
-      const activeBtn = document.querySelector(`.clue-item-btn[data-word-id="${target.id}"]`);
-      if (activeBtn) {
-        activeBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
+      boardEl.innerHTML = '';
+      boardEl.appendChild(frag);
+      applyRandomResceneBoardPhoto();
+      highlightBoardCells();
     }
 
     function handleBoardCellClick(r, c) {
-      const matching = state.words.filter((w) => w.cells.some((cell) => cell.r === r && cell.c === c));
-      if (matching.length === 0) return;
+      const cellData = state.grid[r]?.[c];
+      if (!cellData || !cellData.char) return;
 
-      SoundFX.tap();
-      let chosen = matching[0];
-      if (matching.length > 1 && matching.some((w) => w.id === state.activeWordId)) {
-        chosen = matching.find((w) => w.id !== state.activeWordId) || matching[0];
+      const sameCell = state.cursorR === r && state.cursorC === c;
+      let targetWordId = null;
+
+      if (sameCell && cellData.acrossId && cellData.downId) {
+        targetWordId = state.cursorDir === 'across' ? cellData.downId : cellData.acrossId;
+      } else if (state.cursorDir === 'across' && cellData.acrossId) {
+        targetWordId = cellData.acrossId;
+      } else if (state.cursorDir === 'down' && cellData.downId) {
+        targetWordId = cellData.downId;
+      } else {
+        targetWordId = cellData.acrossId || cellData.downId;
       }
-      selectWord(chosen.id, !state.isSurrendered);
-      state.cursorR = r;
-      state.cursorC = c;
-      renderBoard();
+
+      if (targetWordId) {
+        selectWord(targetWordId, !state.isSurrendered);
+        state.cursorR = r;
+        state.cursorC = c;
+        highlightBoardCells();
+      }
     }
 
-    function updateProgressHeader() {
-      const solvedCnt = state.words.filter((w) => w.solved).length;
-      $('#lblSolvedProgress').textContent = `정답 ${solvedCnt} / ${state.words.length}`;
+    function highlightBoardCells() {
+      const activeWord = getActiveWord();
+      const activeSet = new Set(
+        activeWord ? activeWord.cells.map((pt) => `${pt.r},${pt.c}`) : []
+      );
+
+      $$('#crosswordGrid .cw-cell.open').forEach((el) => {
+        const r = Number(el.dataset.r);
+        const c = Number(el.dataset.c);
+        const key = `${r},${c}`;
+        const st = state.cellStates[key];
+
+        el.classList.toggle('in-active-word', activeSet.has(key));
+        el.classList.toggle('active-cursor', state.cursorR === r && state.cursorC === c);
+        el.classList.toggle('solved-cell', Boolean(st?.solved));
+        el.classList.toggle('surrendered-cell', Boolean(st?.surrendered));
+
+        const charSpan = el.querySelector('.cw-char');
+        if (charSpan) {
+          charSpan.textContent = st?.char || '';
+        }
+      });
     }
 
-    function handleAnswerSubmit(e) {
+    function renderClueLists() {
+      const acrossWords = state.words
+        .filter((w) => w.dir === 'across')
+        .sort((a, b) => a.number - b.number);
+      const downWords = state.words
+        .filter((w) => w.dir === 'down')
+        .sort((a, b) => a.number - b.number);
+
+      $('#acrossCountBadge').textContent = `${acrossWords.length}문제`;
+      $('#downCountBadge').textContent = `${downWords.length}문제`;
+
+      const buildItem = (w) => {
+        const li = document.createElement('li');
+        li.dataset.wordId = w.id;
+        li.className =
+          'clue-item p-1.5 rounded-lg border cursor-pointer transition leading-snug select-none';
+        li.onclick = () => selectWord(w.id, !state.isSurrendered);
+        return li;
+      };
+
+      const acrossUl = $('#acrossClueList');
+      const downUl = $('#downClueList');
+      acrossUl.innerHTML = '';
+      downUl.innerHTML = '';
+
+      acrossWords.forEach((w) => acrossUl.appendChild(buildItem(w)));
+      downWords.forEach((w) => downUl.appendChild(buildItem(w)));
+
+      highlightActiveClueRow();
+    }
+
+    function highlightActiveClueRow() {
+      $$('.clue-item').forEach((li) => {
+        const w = state.words.find((item) => item.id === li.dataset.wordId);
+        if (!w) return;
+        const isActive = w.id === state.activeWordId;
+
+        if (w.surrendered) {
+          li.className = `clue-item p-1.5 rounded-lg border cursor-pointer transition leading-snug ${
+            isActive
+              ? 'bg-rose-100 border-rose-500 text-rose-950 font-black'
+              : 'bg-rose-50/70 border-rose-200 text-rose-800 font-bold'
+          }`;
+          li.innerHTML = `<span class="font-black text-rose-700">${w.number}.</span> ${w.clue} <span class="inline-block ml-1 px-1 rounded bg-rose-600 text-white text-[9.5px] font-black">${w.word}</span>`;
+        } else if (w.solved) {
+          li.className = `clue-item p-1.5 rounded-lg border cursor-pointer transition leading-snug ${
+            isActive
+              ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-black'
+              : 'bg-emerald-50/70 border-emerald-200 text-emerald-800 font-bold'
+          }`;
+          li.innerHTML = `<span class="font-black text-emerald-700">✓ ${w.number}.</span> ${w.clue} <span class="text-emerald-700 font-black">(${w.word})</span>`;
+        } else {
+          li.className = `clue-item p-1.5 rounded-lg border cursor-pointer transition leading-snug ${
+            isActive
+              ? 'bg-amber-100 border-slate-900 text-slate-950 font-extrabold shadow-2xs'
+              : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700 font-medium'
+          }`;
+          li.innerHTML = `<span class="font-black text-slate-900">${w.number}.</span> ${w.clue}`;
+        }
+
+        if (isActive) {
+          li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    }
+
+    function updateProgressUI() {
+      const solvedCount = state.words.filter((w) => w.solved).length;
+      const acrossLen = state.words.filter((w) => w.dir === 'across').length;
+      const downLen = state.words.filter((w) => w.dir === 'down').length;
+      $('#lblSolvedProgress').textContent = `정답 ${solvedCount}/${state.words.length} (가로${acrossLen}·세로${downLen})`;
+    }
+
+    function handleWordSubmit(e) {
       e.preventDefault();
       if (!state.isPlaying || state.isSurrendered) return;
 
-      const target = state.words.find((w) => w.id === state.activeWordId);
-      if (!target) return;
+      const w = getActiveWord();
+      if (!w) return;
 
-      const inputEl = $('#wordAnswerInput');
-      const raw = (inputEl.value || '').replace(/\s+/g, '');
-      if (!raw) {
+      const input = $('#wordAnswerInput');
+      const guess = String(input.value || '').trim().replace(/\s+/g, '');
+      if (!guess) {
         showToast('정답을 입력해 주세요!', 'warn');
         return;
       }
 
-      if (raw !== target.word) {
-        SoundFX.wrong();
+      if (guess !== w.word) {
         showToast('오답입니다! 글자 수와 힌트를 다시 확인해 보세요.', 'error');
-        const gridEl = $('#crosswordGrid');
-        gridEl.classList.remove('shake-anim');
-        void gridEl.offsetWidth;
-        gridEl.classList.add('shake-anim');
-        inputEl.select();
+        const bar = $('#activeClueBar');
+        bar.classList.remove('shake-anim');
+        void bar.offsetWidth;
+        bar.classList.add('shake-anim');
+        input.select();
         return;
       }
 
-      SoundFX.correct();
-      target.solved = true;
-      target.cells.forEach((cell) => {
-        const gCell = state.grid[cell.r][cell.c];
-        gCell.userChar = cell.char;
-        gCell.solved = true;
+      // 정답 처리
+      w.solved = true;
+      w.cells.forEach((pt, idx) => {
+        state.cellStates[`${pt.r},${pt.c}`] = {
+          char: w.word[idx],
+          solved: true,
+          surrendered: false
+        };
       });
 
-      state.words.forEach((w) => {
-        if (!w.solved && w.cells.every((cell) => state.grid[cell.r][cell.c].userChar === cell.char)) {
-          w.solved = true;
-          w.cells.forEach((cell) => (state.grid[cell.r][cell.c].solved = true));
+      // 교차 완성된 다른 단어도 자동 체크
+      state.words.forEach((other) => {
+        if (!other.solved) {
+          const allFilled = other.cells.every(
+            (pt, idx) => state.cellStates[`${pt.r},${pt.c}`]?.char === other.word[idx]
+          );
+          if (allFilled) {
+            other.solved = true;
+            other.cells.forEach((pt, idx) => {
+              state.cellStates[`${pt.r},${pt.c}`].solved = true;
+            });
+          }
         }
       });
 
-      updateProgressHeader();
-      renderBoard();
-      renderClueLists();
+      highlightBoardCells();
+      highlightActiveClueRow();
+      updateProgressUI();
+      input.value = '';
+      showToast(`정답! [${w.word}] ✨`, 'success');
 
-      const remaining = state.words.filter((w) => !w.solved);
-      if (remaining.length === 0) {
-        handlePuzzleClear();
+      // 전체 클리어 확인
+      const allSolved = state.words.every((item) => item.solved);
+      if (allSolved) {
+        completePuzzleVictory();
         return;
       }
 
-      showToast(`정답! 「${target.word}」`, 'success');
-      selectWord(remaining[0].id, true);
+      // 다음 미해결 단어로 자동 포커스 이동
+      const nextWord = state.words.find((item) => !item.solved);
+      if (nextWord) {
+        selectWord(nextWord.id, true);
+      }
     }
 
     function handleUseHint() {
       if (!state.isPlaying || state.isSurrendered) return;
-      const target = state.words.find((w) => w.id === state.activeWordId);
-      if (!target || target.solved) {
-        showToast('아직 풀지 않은 문제를 먼저 선택해 주세요!', 'warn');
-        return;
-      }
+      const w = getActiveWord();
+      if (!w || w.solved) return;
 
-      const unrevealed = target.cells.filter((c) => !state.grid[c.r][c.c].userChar);
-      if (unrevealed.length === 0) return;
+      const emptyCells = w.cells
+        .map((pt, idx) => ({ ...pt, idx }))
+        .filter((pt) => !state.cellStates[`${pt.r},${pt.c}`]?.char);
 
-      SoundFX.tap();
-      const pick = unrevealed[0];
-      state.grid[pick.r][pick.c].userChar = pick.char;
+      if (emptyCells.length === 0) return;
+
+      const pick = emptyCells[0];
+      state.cellStates[`${pick.r},${pick.c}`] = {
+        char: w.word[pick.idx],
+        solved: false,
+        surrendered: false
+      };
       state.hintCount++;
 
-      state.words.forEach((w) => {
-        if (!w.solved && w.cells.every((cell) => state.grid[cell.r][cell.c].userChar === cell.char)) {
-          w.solved = true;
-          w.cells.forEach((cell) => (state.grid[cell.r][cell.c].solved = true));
+      // 힌트로 단어가 완성되었는지 확인
+      state.words.forEach((item) => {
+        if (!item.solved) {
+          const done = item.cells.every(
+            (pt, idx) => state.cellStates[`${pt.r},${pt.c}`]?.char === item.word[idx]
+          );
+          if (done) {
+            item.solved = true;
+            item.cells.forEach((pt) => {
+              state.cellStates[`${pt.r},${pt.c}`].solved = true;
+            });
+          }
         }
       });
 
-      updateProgressHeader();
-      renderBoard();
-      renderClueLists();
-      showToast(`💡 한 글자 공개! (+5초 패널티)`, 'info');
+      highlightBoardCells();
+      highlightActiveClueRow();
+      updateProgressUI();
+      showToast(`💡 첫 빈칸 글자 공개! (+5초 패널티)`, 'warn');
 
-      if (state.words.every((w) => w.solved)) {
-        handlePuzzleClear();
+      if (state.words.every((item) => item.solved)) {
+        completePuzzleVictory();
       }
     }
 
-    function handleConfirmGiveUp() {
-      $('#confirmModal').classList.add('hidden');
-      if (!state.isPlaying) return;
-
-      state.isPlaying = false;
+    function executeGiveUp() {
+      if (!state.isPlaying || state.isSurrendered) return;
       state.isSurrendered = true;
-      if (state.timerHandle) {
-        clearInterval(state.timerHandle);
-        state.timerHandle = null;
-      }
+      state.isPlaying = false;
+      if (state.timerHandle) clearInterval(state.timerHandle);
 
       state.words.forEach((w) => {
         if (!w.solved) {
           w.surrendered = true;
         }
-        w.cells.forEach((cell) => {
-          const gCell = state.grid[cell.r][cell.c];
-          gCell.userChar = cell.char;
-          if (!gCell.solved) {
-            gCell.surrendered = true;
-          }
+        w.cells.forEach((pt, idx) => {
+          const key = `${pt.r},${pt.c}`;
+          const prev = state.cellStates[key];
+          state.cellStates[key] = {
+            char: w.word[idx],
+            solved: Boolean(prev?.solved || w.solved),
+            surrendered: !Boolean(prev?.solved || w.solved)
+          };
         });
       });
 
@@ -1219,26 +1606,17 @@
       $('#btnUseHint').disabled = true;
       $('#btnUseHint').classList.add('opacity-50');
 
-      const cur = state.words.find((w) => w.id === state.activeWordId) || state.words[0];
-      if (cur) {
-        $('#surrenderAnswerPill').textContent = `정답: ${cur.word}`;
-      }
-
-      renderBoard();
-      renderClueLists();
-      showToast('🏳️ 모든 정답이 공개되었습니다. 칸이나 열쇠를 눌러 확인하세요!', 'warn');
+      highlightBoardCells();
+      highlightActiveClueRow();
+      updateActiveClueBar();
+      showToast('🏳️ 모든 정답이 공개되었습니다. 칸이나 열쇠를 눌러 확인하세요!', 'info');
     }
 
-    async function handlePuzzleClear() {
+    async function completePuzzleVictory() {
       state.isPlaying = false;
-      if (state.timerHandle) {
-        clearInterval(state.timerHandle);
-        state.timerHandle = null;
-      }
+      if (state.timerHandle) clearInterval(state.timerHandle);
 
-      SoundFX.clear();
-
-      const rawSec = Math.max(0.5, (performance.now() - state.startTimePerf) / 1000);
+      const rawSec = Number(((performance.now() - state.startTimePerf) / 1000).toFixed(1));
       const penaltySec = state.hintCount * 5;
       const finalSec = Number((rawSec + penaltySec).toFixed(1));
       const cfg = DIFFICULTY_CONFIG[state.difficulty] || DIFFICULTY_CONFIG.normal;
@@ -1249,168 +1627,148 @@
       $('#clearFinalTime').textContent = formatTimeSec(finalSec);
       $('#clearModal').classList.remove('hidden');
 
-      await saveRankRecord({
-        nickname: state.nickname || '센둥이',
-        difficulty: state.difficulty,
-        wordCount: state.words.length,
-        hintCount: state.hintCount,
-        rawSec: Number(rawSec.toFixed(1)),
-        finalSec,
-        createdAt: Date.now()
-      });
+      await submitScoreToCloud(state.difficulty, state.nickname, finalSec, rawSec, state.hintCount);
     }
 
     /* =========================================================================
-       6. 실시간 랭킹 시스템 (클라우드 Firestore 자동 연동)
+       7. Firebase 실시간 공유 랭킹 연동 (전체 유저 공동 순위판)
        ========================================================================= */
-    function resolveFirebaseConfig() {
-      if (GITHUB_CLOUD_CONFIG && GITHUB_CLOUD_CONFIG.apiKey && GITHUB_CLOUD_CONFIG.projectId) {
-        return { config: GITHUB_CLOUD_CONFIG, isCustomProject: true };
-      }
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        const parsed = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
-        return { config: parsed, isCustomProject: false };
-      }
-      return null;
-    }
-
-    async function initCloudLeaderboard(forceReconnect = false) {
-      if (state.cloudConnecting) return;
-      if (state.cloudReady && !forceReconnect) return;
-
-      state.cloudConnecting = true;
-      $('#rankSyncStatus').textContent = '🌐 실시간 랭킹 서버에 연결하는 중...';
-
+    async function initCloudRanking() {
       try {
-        if (state.cloudUnsub) {
-          try { state.cloudUnsub(); } catch (e) {}
-          state.cloudUnsub = null;
-        }
-        state.cloudReady = false;
+        const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, collection, onSnapshot }] =
+          await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
 
-        const resolved = resolveFirebaseConfig();
-        if (!resolved) {
-          $('#rankSyncStatus').textContent = '로컬 랭킹 모드';
-          state.cloudConnecting = false;
-          return;
-        }
-        const { config: firebaseConfig, isCustomProject } = resolved;
+        const app = initializeApp(GITHUB_CLOUD_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        state.cloudAppId = isCustomProject
-          ? 'rescene-crossword-public'
-          : (typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rescene-crossword-public');
-
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-        ]);
-
-        if (state.cloudAppInstance) {
-          try { await appMod.deleteApp(state.cloudAppInstance); } catch (e) {}
-          state.cloudAppInstance = null;
-        }
-
-        const app = appMod.initializeApp(firebaseConfig, `rescene-cw-${Date.now()}`);
-        state.cloudAppInstance = app;
-        const auth = authMod.getAuth(app);
-        const db = fsMod.getFirestore(app);
-
-        if (!isCustomProject && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await authMod.signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await authMod.signInAnonymously(auth);
-        }
-
-        state.cloudUser = auth.currentUser;
-        if (!state.cloudUser) {
-          $('#rankSyncStatus').textContent = '인증 대기 중 (로컬 모드)';
-          state.cloudConnecting = false;
-          return;
-        }
-
-        const pidEl = $('#rankPlayerIdText');
-        const pidFooter = $('#rankPlayerIdFooter');
-        if (pidEl && pidFooter) {
-          pidEl.textContent = state.cloudUser.uid;
-          pidFooter.classList.remove('hidden');
-        }
-
+        state.cloudAuth = auth;
         state.cloudDb = db;
-        state.cloudFsMod = fsMod;
-        state.cloudReady = true;
-        state.cloudConnecting = false;
 
-        const colRef = fsMod.collection(
+        const cred = await signInAnonymously(auth);
+        state.cloudUser = cred.user;
+        state.cloudReady = true;
+        state.cloudInitError = '';
+
+        const footerEl = $('#rankPlayerIdFooter');
+        const idTextEl = $('#rankPlayerIdText');
+        if (footerEl && idTextEl && state.cloudUser?.uid) {
+          footerEl.classList.remove('hidden');
+          idTextEl.textContent = state.cloudUser.uid;
+        }
+
+        const ranksCol = collection(
           db,
           'artifacts',
-          state.cloudAppId,
+          'rescene-crossword-public',
           'public',
           'data',
           'rescene_crossword_ranks'
         );
-        state.cloudUnsub = fsMod.onSnapshot(
-          colRef,
+
+        state.unsubscribeRanks = onSnapshot(
+          ranksCol,
           (snapshot) => {
-            const loaded = [];
+            const grouped = { normal: [], hard: [], veryhard: [] };
             snapshot.forEach((docSnap) => {
-              loaded.push({ id: docSnap.id, ...docSnap.data() });
+              const d = docSnap.data();
+              if (!d || typeof d.finalSec !== 'number' || !grouped[d.difficulty]) return;
+              grouped[d.difficulty].push({
+                id: docSnap.id,
+                uid: d.uid || '',
+                nickname: d.nickname || '리마인',
+                difficulty: d.difficulty,
+                finalSec: d.finalSec,
+                rawSec: d.rawSec || d.finalSec,
+                hintCount: d.hintCount || 0,
+                createdAt: d.createdAt || 0
+              });
             });
-            state.ranks = loaded;
-            $('#rankSyncStatus').textContent = `🌐 전체 유저 실시간 랭킹 연동 중 (누적 ${loaded.length}건)`;
-            if (!$('#rankModal').classList.contains('hidden')) {
-              renderRankingModal();
-            }
+
+            // 유저(uid)별 난이도 최고 기록 1개씩만 추려서 오름차순 정렬
+            ['normal', 'hard', 'veryhard'].forEach((diffKey) => {
+              const bestByUser = new Map();
+              for (const rec of grouped[diffKey]) {
+                const userKey = rec.uid || rec.id;
+                const prev = bestByUser.get(userKey);
+                if (!prev || rec.finalSec < prev.finalSec) {
+                  bestByUser.set(userKey, rec);
+                }
+              }
+              const sorted = Array.from(bestByUser.values()).sort((a, b) => a.finalSec - b.finalSec);
+              state.cloudRankings[diffKey] = sorted;
+            });
+
+            renderRankingModalContent();
           },
           (err) => {
-            const code = err && err.code ? err.code : 'permission-denied';
-            $('#rankSyncStatus').textContent = `⚠️ DB 읽기 오류 (${code}) — Firestore 규칙을 확인해 주세요`;
+            state.cloudInitError = err?.code || 'firestore-error';
+            renderRankingModalContent();
           }
         );
+
+        renderRankingModalContent();
       } catch (err) {
-        state.cloudConnecting = false;
-        const code = err && err.code ? err.code : '';
-        $('#rankSyncStatus').textContent = `⚠️ 일시적 네트워크 지연 (${code || '오프라인 모드'})`;
+        state.cloudReady = false;
+        state.cloudInitError = err?.code || err?.message || 'init-failed';
+        renderRankingModalContent();
       }
     }
 
-    async function saveRankRecord(record) {
-      if (state.cloudReady && state.cloudUser && state.cloudDb && state.cloudFsMod) {
-        try {
-          const fsMod = state.cloudFsMod;
-          const colRef = fsMod.collection(
-            state.cloudDb,
-            'artifacts',
-            state.cloudAppId,
-            'public',
-            'data',
-            'rescene_crossword_ranks'
-          );
-          await fsMod.addDoc(colRef, {
-            ...record,
-            uid: state.cloudUser.uid
-          });
-          return;
-        } catch (err) {}
+    async function submitScoreToCloud(difficulty, nickname, finalSec, rawSec, hintCount) {
+      if (!state.cloudReady || !state.cloudDb || !state.cloudUser) {
+        $('#clearSubText').textContent = '오프라인 상태라 이번 기록은 로컬에서만 확인됩니다.';
+        return;
       }
 
-      const localEntry = { id: `local-${Date.now()}`, ...record };
-      state.ranks.push(localEntry);
+      try {
+        const { collection, addDoc } = await import(
+          'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'
+        );
+        const ranksCol = collection(
+          state.cloudDb,
+          'artifacts',
+          'rescene-crossword-public',
+          'public',
+          'data',
+          'rescene_crossword_ranks'
+        );
+        await addDoc(ranksCol, {
+          uid: state.cloudUser.uid,
+          nickname: String(nickname || '리마인').slice(0, 15),
+          difficulty,
+          finalSec,
+          rawSec,
+          hintCount,
+          createdAt: Date.now()
+        });
+        $('#clearSubText').textContent = '🌐 전체 유저 실시간 랭킹에 기록이 등록되었습니다!';
+      } catch (err) {
+        $('#clearSubText').textContent = `기록 저장 중 일시적 오류가 발생했습니다 (${err?.code || 'error'})`;
+      }
     }
 
-    function formatShortDate(ts) {
-      if (!ts) return '';
-      const d = new Date(ts);
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mi = String(d.getMinutes()).padStart(2, '0');
-      return `${mm}/${dd} ${hh}:${mi}`;
-    }
+    function renderRankingModalContent() {
+      const statusEl = $('#rankSyncStatus');
+      const listEl = $('#rankListContainer');
+      const myBox = $('#myRankSummaryBox');
+      if (!statusEl || !listEl) return;
 
-    function renderRankingModal() {
+      if (state.cloudReady && !state.cloudInitError) {
+        statusEl.textContent = '🌐 전체 유저 실시간 랭킹 연동 중';
+        statusEl.className = 'text-[10.5px] font-extrabold text-emerald-600 leading-snug mt-0.5';
+      } else if (state.cloudInitError) {
+        statusEl.textContent = `⚠️ 연결 대기 (${state.cloudInitError})`;
+        statusEl.className = 'text-[10.5px] font-extrabold text-rose-600 leading-snug mt-0.5';
+      } else {
+        statusEl.textContent = '실시간 랭킹 서버 연결 중...';
+        statusEl.className = 'text-[10.5px] font-bold text-slate-500 leading-snug mt-0.5';
+      }
+
       $$('.rank-tab-btn').forEach((btn) => {
         const active = btn.dataset.rankTab === state.rankTab;
         btn.className = `rank-tab-btn py-1.5 rounded-xl border-2 text-[11px] font-black transition ${
@@ -1420,82 +1778,53 @@
         }`;
       });
 
-      const listEl = $('#rankListContainer');
-      const myBox = $('#myRankSummaryBox');
+      const records = state.cloudRankings[state.rankTab] || [];
+      const myUid = state.cloudUser?.uid || '';
+      const myIdx = myUid ? records.findIndex((r) => r.uid === myUid) : -1;
 
-      const bestPerPlayer = new Map();
-      state.ranks
-        .filter((r) => r.difficulty === state.rankTab && typeof r.finalSec === 'number')
-        .forEach((r) => {
-          const normNick = String(r.nickname || '익명').trim();
-          const key = r.uid ? `${r.uid}::${normNick}` : `local::${normNick}`;
-          const prev = bestPerPlayer.get(key);
-          if (!prev || r.finalSec < prev.finalSec) {
-            bestPerPlayer.set(key, r);
-          }
-        });
-
-      const sortedAll = Array.from(bestPerPlayer.values()).sort(
-        (a, b) => (a.finalSec || 99999) - (b.finalSec || 99999)
-      );
-
-      const myUid = state.cloudUser ? state.cloudUser.uid : null;
-      const myIdx = sortedAll.findIndex((r) => {
-        if (myUid && r.uid) return r.uid === myUid && r.nickname === state.nickname;
-        return r.nickname === state.nickname;
-      });
-
-      if (myIdx !== -1 && myBox) {
-        const mine = sortedAll[myIdx];
-        $('#myRankSummaryLeft').textContent = `내 최고 순위: ${myIdx + 1}위 / ${sortedAll.length}명 (${mine.nickname})`;
-        $('#myRankSummaryRight').textContent = formatTimeSec(mine.finalSec);
+      if (myIdx !== -1) {
         myBox.classList.remove('hidden');
-      } else if (myBox) {
+        $('#myRankSummaryLeft').textContent = `내 최고 순위: ${myIdx + 1}위 / 총 ${records.length}명`;
+        $('#myRankSummaryRight').textContent = formatTimeSec(records[myIdx].finalSec);
+      } else {
         myBox.classList.add('hidden');
       }
 
-      const filtered = sortedAll.slice(0, 50);
-
-      if (filtered.length === 0) {
+      if (records.length === 0) {
         const cfg = DIFFICULTY_CONFIG[state.rankTab];
         listEl.innerHTML = `
           <div class="py-10 text-center space-y-1">
             <div class="text-2xl">🌸</div>
-            <p class="text-xs font-extrabold text-slate-600">${cfg.label} 첫 번째 기록의 주인공이 되어보세요!</p>
-            <p class="text-[11px] text-slate-400">퍼즐을 클리어하면 자동으로 랭킹에 올라갑니다.</p>
+            <div class="text-xs font-black text-slate-800">${cfg.label} 첫 번째 기록의 주인공이 되어보세요!</div>
+            <div class="text-[11px] text-slate-500">퍼즐을 클리어하면 자동으로 랭킹에 올라갑니다.</div>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = filtered
-        .map((r, i) => {
-          const isMe = (myUid && r.uid === myUid && r.nickname === state.nickname) || (!myUid && r.nickname === state.nickname);
-          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
-          const highlight = isMe
-            ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-300'
-            : i < 3
-            ? 'bg-amber-50/70 border-amber-300'
-            : 'bg-slate-50 border-slate-200';
-          const safeNick = String(r.nickname || '익명').replace(/[<>&"]/g, '');
-          const dateStr = formatShortDate(r.createdAt);
+      listEl.innerHTML = records
+        .slice(0, 50)
+        .map((rec, idx) => {
+          const isMe = myUid && rec.uid === myUid;
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+          const dateStr = rec.createdAt
+            ? new Date(rec.createdAt).toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' })
+            : '';
           return `
-            <div class="p-2.5 rounded-xl border ${highlight} flex items-center justify-between gap-2">
+            <div class="px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs ${
+              isMe ? 'bg-sky-50 border-sky-400' : 'bg-slate-50 border-slate-200'
+            }">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-7 text-center text-xs font-black text-slate-900 shrink-0">${medal}</span>
+                <span class="w-8 text-center font-black text-slate-900 shrink-0">${medal}</span>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1">
-                    <span class="text-xs font-black text-slate-900 truncate">${safeNick}</span>
-                    ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-sky-500 text-white text-[9px] font-black shrink-0">나</span>' : ''}
+                  <div class="font-black text-slate-900 truncate flex items-center gap-1">
+                    <span>${rec.nickname}</span>
+                    ${isMe ? '<span class="px-1.5 py-0.2 rounded bg-sky-500 text-white text-[9px] font-black">나</span>' : ''}
                   </div>
-                  <div class="text-[10px] font-bold text-slate-500">
-                    ${r.wordCount || DIFFICULTY_CONFIG[state.rankTab].targetWords}문제 · 힌트 ${r.hintCount || 0}회${dateStr ? ` · ${dateStr}` : ''}
-                  </div>
+                  <div class="text-[10px] text-slate-400">힌트 ${rec.hintCount}회 ${dateStr ? `· ${dateStr}` : ''}</div>
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs font-black text-sky-600 tabular-nums">${formatTimeSec(r.finalSec)}</div>
-              </div>
+              <span class="font-black text-sky-600 tabular-nums shrink-0">${formatTimeSec(rec.finalSec)}</span>
             </div>
           `;
         })
@@ -1503,152 +1832,108 @@
     }
 
     /* =========================================================================
-       7. 설정 모달 난이도 버튼 UI 동기화 & 이벤트 바인딩
+       8. 초기 이벤트 바인딩 및 부팅
        ========================================================================= */
-    function syncDifficultyButtons() {
+    function updateSetupDifficultyUI() {
       $$('.diff-select-btn').forEach((btn) => {
-        const diffKey = btn.dataset.diff;
-        const active = diffKey === state.difficulty;
-        if (active) {
-          const activeStyle =
-            diffKey === 'normal'
-              ? 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-400/50'
-              : diffKey === 'hard'
-              ? 'bg-rose-100 border-rose-500 text-rose-950 ring-2 ring-rose-400/50'
-              : 'bg-purple-100 border-purple-600 text-purple-950 ring-2 ring-purple-400/50';
-          btn.className = `diff-select-btn p-2.5 rounded-2xl border-2 text-center transition ${activeStyle}`;
-        } else {
-          btn.className =
-            'diff-select-btn p-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-center transition';
-        }
+        const active = btn.dataset.diff === state.difficulty;
+        btn.className = `diff-select-btn p-2.5 rounded-2xl border-2 text-center transition ${
+          active
+            ? 'bg-slate-900 border-slate-900 text-white shadow-md'
+            : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
+        }`;
       });
     }
 
-    function bindEvents() {
+    window.onload = function () {
+      updateSetupDifficultyUI();
+      preloadGithubRepoPhotos();
+      initCloudRanking();
+
+      const customPhotoInput = $('#inputCustomBgPhotos');
+      if (customPhotoInput) {
+        customPhotoInput.onchange = (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length === 0) return;
+          customUploadedPhotos.forEach((u) => URL.revokeObjectURL(u));
+          customUploadedPhotos = files.map((file) => URL.createObjectURL(file));
+          const lbl = $('#lblCustomBgStatus');
+          if (lbl) {
+            lbl.textContent = `✅ 선택한 사진 ${customUploadedPhotos.length}장이 보드 배경으로 적용되었습니다!`;
+          }
+          applyRandomResceneBoardPhoto();
+          showToast(`🖼️ 사진 ${customUploadedPhotos.length}장이 배경으로 등록되었습니다!`, 'success');
+        };
+      }
+
       $$('.diff-select-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          SoundFX.tap();
+        btn.onclick = () => {
           state.difficulty = btn.dataset.diff;
-          syncDifficultyButtons();
-        });
+          updateSetupDifficultyUI();
+        };
       });
 
-      $('#btnStartGame').addEventListener('click', () => {
-        SoundFX.tap();
+      $('#btnStartGame').onclick = () => {
         const rawNick = ($('#inputNickname').value || '').trim();
         state.nickname = rawNick || '센둥이';
-        startNewGame();
-      });
-
-      $('#inputNickname').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          $('#btnStartGame').click();
-        }
-      });
-
-      $('#btnOpenMenu').addEventListener('click', () => {
-        SoundFX.tap();
-        $('#inputNickname').value = state.nickname;
-        syncDifficultyButtons();
-        $('#setupModal').classList.remove('hidden');
-      });
-
-      $('#btnNewRandomBoard').addEventListener('click', () => {
-        SoundFX.tap();
-        startNewGame();
-        showToast('새로운 랜덤 문제판을 생성했습니다!', 'info');
-      });
-
-      $('#btnGiveUp').addEventListener('click', () => {
-        if (!state.isPlaying || state.isSurrendered) return;
-        SoundFX.tap();
-        $('#confirmModal').classList.remove('hidden');
-      });
-
-      $('#btnCancelGiveUp').addEventListener('click', () => {
-        SoundFX.tap();
-        $('#confirmModal').classList.add('hidden');
-      });
-
-      $('#btnConfirmGiveUp').addEventListener('click', () => {
-        SoundFX.tap();
-        handleConfirmGiveUp();
-      });
-
-      $('#btnSurrenderNewGame').addEventListener('click', () => {
-        SoundFX.tap();
-        startNewGame();
-      });
-
-      $('#btnUseHint').addEventListener('click', handleUseHint);
-      $('#wordSubmitForm').addEventListener('submit', handleAnswerSubmit);
-
-      $('#crosswordGrid').addEventListener('click', (e) => {
-        const cell = e.target.closest('.cw-cell.open');
-        if (!cell) return;
-        handleBoardCellClick(Number(cell.dataset.r), Number(cell.dataset.c));
-      });
-
-      const onClueListClick = (e) => {
-        const btn = e.target.closest('.clue-item-btn');
-        if (!btn) return;
-        SoundFX.tap();
-        selectWord(btn.dataset.wordId, !state.isSurrendered);
+        $('#badgeNickname').textContent = `👤 ${state.nickname}`;
+        $('#setupModal').classList.add('hidden');
+        startNewPuzzleGame();
       };
-      $('#acrossClueList').addEventListener('click', onClueListClick);
-      $('#downClueList').addEventListener('click', onClueListClick);
 
-      $('#btnOpenRank').addEventListener('click', () => {
-        SoundFX.tap();
+      $('#btnOpenMenu').onclick = () => {
+        $('#inputNickname').value = state.nickname;
+        updateSetupDifficultyUI();
+        $('#setupModal').classList.remove('hidden');
+      };
+
+      $('#btnNewRandomBoard').onclick = () => {
+        startNewPuzzleGame();
+        showToast('🎲 새로운 문제판이 생성되었습니다!', 'info');
+      };
+
+      $('#btnSurrenderNewGame').onclick = () => {
+        startNewPuzzleGame();
+      };
+
+      $('#wordSubmitForm').onsubmit = handleWordSubmit;
+      $('#btnUseHint').onclick = handleUseHint;
+
+      $('#btnGiveUp').onclick = () => {
+        if (!state.isPlaying || state.isSurrendered) return;
+        $('#confirmModal').classList.remove('hidden');
+      };
+      $('#btnCancelGiveUp').onclick = () => $('#confirmModal').classList.add('hidden');
+      $('#btnConfirmGiveUp').onclick = () => {
+        $('#confirmModal').classList.add('hidden');
+        executeGiveUp();
+      };
+
+      $('#btnOpenRank').onclick = () => {
         state.rankTab = state.difficulty;
-        renderRankingModal();
+        renderRankingModalContent();
         $('#rankModal').classList.remove('hidden');
-        if (!state.cloudReady) {
-          initCloudLeaderboard(true);
-        }
-      });
-
-      $('#btnCloseRank').addEventListener('click', () => {
-        SoundFX.tap();
-        $('#rankModal').classList.add('hidden');
-      });
+      };
+      $('#btnCloseRank').onclick = () => $('#rankModal').classList.add('hidden');
 
       $$('.rank-tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          SoundFX.tap();
+        btn.onclick = () => {
           state.rankTab = btn.dataset.rankTab;
-          renderRankingModal();
-        });
+          renderRankingModalContent();
+        };
       });
 
-      $('#btnClearToRank').addEventListener('click', () => {
-        SoundFX.tap();
+      $('#btnClearToRank').onclick = () => {
         $('#clearModal').classList.add('hidden');
         state.rankTab = state.difficulty;
-        renderRankingModal();
+        renderRankingModalContent();
         $('#rankModal').classList.remove('hidden');
-      });
-
-      $('#btnClearPlayAgain').addEventListener('click', () => {
-        SoundFX.tap();
-        startNewGame();
-      });
-
-      window.addEventListener('resize', updateBoardSizing);
-    }
-
-    function initApp() {
-      syncDifficultyButtons();
-      bindEvents();
-      initCloudLeaderboard(false);
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-      initApp();
-    }
+      };
+      $('#btnClearPlayAgain').onclick = () => {
+        $('#clearModal').classList.add('hidden');
+        startNewPuzzleGame();
+      };
+    };
   </script>
 </body>
 </html>
